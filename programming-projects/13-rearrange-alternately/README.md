@@ -1,94 +1,67 @@
 # 13. Rearrange Alternately
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-array
+给定一个按非降序排列的整数数组，将其重新排列，使得第 1 个位置放最大元素，第 2 个位置放最小元素，第 3 个位置放第二大，第 4 个位置放第二小，以此类推。返回重新排列后的数组，以空格分隔的字符串形式输出。
 
-sorting
+接口：`solution(n, arr)`。
 
-two pointer
+样例：`[1,2,3,4,5,6]` 输出 `6 1 5 2 4 3`；`[10,20,30,40,50]` 输出 `50 10 40 20 30`。
 
-## Problem Statement
+## 直观理解
 
-Given a sorted array of integers, rearrange the elements in such a way that the first element is the largest, the second is the smallest, the third is the second largest, the fourth is the second smallest, and so on. Your task is to return the rearranged integers as a space-separated string.
+把已排序的数组想象成「一叠按厚度排好的书」，最厚的在最底下，最薄的在最上面。现在要交替取出「当前最厚的」和「当前最薄的」放到桌上——先拿最厚，再拿最薄，如此反复，直到拿完。指针 `left` 指向最薄一端，`right` 指向最厚一端，每轮取完一个数后相应缩进一格，逻辑非常直观。
 
-## Input & Output
+## 关键观察
 
-### Input Format
+1. 数组已排序，最小值在 `arr[left]`，最大值在 `arr[right]`——无需搜索，直接随机访问。
+2. 每轮操作从两端各取一个数，结果数组自然形成「大小交替」模式，无需额外判断。
+3. 当 `left == right` 时只剩一个数，直接放入即可，循环自然终止。
 
-- The first line contains an integer `n`, the size of the array.
-- The second line contains `n` integers, the elements of the array, separated by spaces.
+## 算法步骤
 
-### Input Constraints
+1. 初始化 `left = 0`，`right = n - 1`，空结果列表 `result`。
+2. 当 `left <= right` 时循环：
+   - 将 `arr[right]` 加入 `result`，`right` 左移一位。
+   - 若此时 `left <= right`，再将 `arr[left]` 加入 `result`，`left` 右移一位。
+3. 将 `result` 转为空格分隔字符串返回。
 
-- 1 ≤ n ≤ 100
-- -10^5 ≤ array[i] ≤ 10^5
-- The array is sorted in non-decreasing order.
+## 举例走一遍
 
-### Output Format
+输入：`n=6, arr=[1,2,3,4,5,6]`
 
-- Return the rearranged array as a space-separated string.
+| 轮次 | `left` | `right` | 取出的数 | 结果 |
+|------|--------|---------|---------|------|
+| 1 | 0 | 5 | `6`（右端最大） | `[6]` |
+| 1 | 0 | 4 | `1`（左端最小） | `[6,1]` |
+| 2 | 1 | 4 | `5`（右端次大） | `[6,1,5]` |
+| 2 | 1 | 3 | `2`（左端次小） | `[6,1,5,2]` |
+| 3 | 2 | 3 | `4`（右端第三大） | `[6,1,5,2,4]` |
+| 3 | 2 | 2 | — | — |
+| 4 | `left == right == 2` | 2 | `3`（仅剩中间数） | `[6,1,5,2,4,3]` |
 
-## Examples
+输出：`6 1 5 2 4 3` ✓
 
-### Example 1
+## 复杂度推导
 
-#### Input
+- 每次循环最多放入两个数，直至所有 `n` 个元素放完，故总循环次数 `O(n)`。
+- 每轮操作仅为常数次索引访问和 append，时间 `O(n)`。
+- 结果列表长度为 `n`，空间 `O(n)`；不计输入时额外空间 `O(1)`。
 
-```
-6
-1 2 3 4 5 6
-```
+## 替代方案与权衡
 
-#### Output
+- **先拼接再插值**：把最大半部分和最小半部分分开，再用双指针合并——思路类似但需要额外的数组切片操作，代码更繁。本题直接在原数组双指针更简洁。
+- **暴力排序后重排**：按「奇偶位」分别取最大半和最小半排序后再一一配对——时间 `O(n log n)`，且需要额外存储。本题利用已排序特性，`O(n)` 即可。
+- **双端队列模拟**：用 `deque` 从两端交替 popleft/popright，逻辑等价但引入额外数据结构开销，不如双索引直接。
 
-```
-6 1 5 2 4 3
-```
+## 代码与测试
 
-#### Explanation
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-The largest element is 6, the smallest is 1, the second largest is 5, the second smallest is 2, and so on.
-
-### Example 2
-
-#### Input
-
-```
-5
-10 20 30 40 50
-```
-
-#### Output
-
-```
-50 10 40 20 30
+```bash
+python3 -m unittest -v
 ```
 
-#### Explanation
+---
 
-The largest element is 50, the smallest is 10, the second largest is 40, the second smallest is 20, and so on.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-数组已排序，用左右双指针交替取当前最大值和最小值。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(n)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 12. Find Majority Element](../12-find-majority-element/README.md) | [下一题: 14. String Rotation Check](../14-string-rotation-check/README.md) →

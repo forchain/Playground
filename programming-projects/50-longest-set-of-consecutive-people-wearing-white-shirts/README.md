@@ -1,89 +1,65 @@
-# 50. Longest set of consecutive people wearing **white shirts**
+# 50. Longest Set of Consecutive People Wearing White Shirts
 
-> 难度与建议用时：Hard-1 45 mins
+## 题目
 
-bit manipulation
+给定一个二进制字符串 `bin_str`（`0` = 黑衬衫，`1` = 白衬衫），允许**至多交换一次**一个白衬衫人和一个黑衬衫人的位置，求交换后最长的全白衬衫连续段长度。
 
-## Problem Statement
+## 直观理解
 
-You are given a binary string, `bin_str` which represents people standing in a line. A binary string is a string which contains only `0’s` and `1’s`. A `0`, in this case, represents a person wearing a **black** shirt and a `1` represent a person wearing a **white** shirt. You are required to find the length of the longest set of consecutive people wearing **white shirts**, given that you are allowed to perform **at most** one swap between a person wearing a white shirt and a black one.
+想象一条队伍里站满了穿黑白两种衬衫的人。一次交换等于把**一个 0 和一个 1 换个位置**。这意味着：交换只能在窗口内"消灭"一个 0——如果窗口里本来有 2 个 0，交换也无济于事。所以我们只要找到一个**至多含一个 0 的区间**，它的长度就是可能的最大全 1 段；当然，它也不能超过整条队伍里 1 的总数（巧妇难为无米之炊）。
 
-## Input & Output
+## 关键观察
 
-### Input Format
+1. **一次交换的效果等价于"容忍一个 0"**：交换后变成全 1 的区间，在原串中至多含一个 0，必然被「含 ≤1 个 0」的滑动窗口枚举到。
+2. **窗口长度受全局 1 的总数限制**：即使窗口很大，如果没有足够的 1 填满它，结果也只能是 `total_ones`。
+3. **单调性不成立，但有界枚举可行**：窗口右端右移时左端只需单调右缩，O(n) 即可遍历所有满足条件的区间。
 
-The first and only line of input is the string `bin_str`
+## 算法步骤
 
-### Input Constraints
+1. 统计整串 `1` 的总数 `total_ones`。
+2. 初始化左指针 `left = 0`、当前窗口内 `0` 的个数 `zeros = 0`、答案 `best = 0`。
+3. 遍历字符串（`right` 从 `0` 到 `n-1`）：
+   - 遇到 `0` 则 `zeros += 1`。
+   - 若 `zeros > 1`，收缩左端直到 `zeros <= 1`。
+   - 更新 `best = max(best, min(right - left + 1, total_ones))`。
+4. 返回 `best`。
 
-The string has at least 2 characters
+## 举例走一遍
 
-### Output Format
+输入：`"111011101"`（共 7 个 `1`）。
 
-The output is an integer
+| 步骤 | right | char | zeros（收缩后） | left | 窗口长度 | best |
+|------|-------|------|---------------|------|---------|------|
+| 1 | 0 | 1 | 0 | 0 | 1 | 1 |
+| 2 | 1 | 1 | 0 | 0 | 2 | 2 |
+| 3 | 2 | 1 | 0 | 0 | 3 | 3 |
+| 4 | 3 | 0 | 1 | 0 | 4 | 4 |
+| 5 | 4 | 1 | 1 | 0 | 5 | 5 |
+| 6 | 5 | 1 | 1 | 0 | 6 | 6 |
+| 7 | 6 | 1 | 1 | 0 | 7 | **7** |
+| 8 | 7 | 0 | 2→收缩→1 | 4 | 4 | 7 |
+| 9 | 8 | 1 | 1 | 4 | 5 | 7 |
 
-## Examples
+最优窗口 `[0,6]`，长度为 7，对应把位置 3 的 `0` 与位置 8 的 `1` 交换。答案 7。
 
-### Example 1
+## 复杂度推导
 
-#### Input
+- 遍历一次字符串：外层 `right` 走到底，内层 `left` 最多移动 `n` 步，故 **O(n)** 时间。
+- 只用几个整数变量，**O(1)** 额外空间。
 
-```
-11111000
-```
+## 替代方案与权衡
 
-#### Output
+- **暴力枚举所有区间 + 统计 0 的个数**：枚举 O(n²) 个区间，每次 O(n) 统计，总 O(n³)，不可行。
+- **预处理每个位置左侧/右侧连续 1 的长度再合并**：思路更复杂，且无法处理跨区间交换的情形，不如滑动窗口直接。
 
-```
-5
-```
+## 代码与测试
 
-#### Explanation
-
-We see that the longest set of consecutive `1's` (people wearing white shirts) starts at index `0` and ends at index `4`. There are no additional `1's` for us to perform any swaps with, so the length of the longest consecutive set of people wearing white shirts is 5.
-
-### Example 2
-
-#### Input
-
-```
-111011101
-```
-
-#### Output
-
-```
-7
-```
-
-#### Explanation
-
-By performing a swap between the `0` at index `3` and the `1` at index `8`, we get 7 consecutive `1's` starting at index `0` and ending at index `6`. so the length of the longest consecutive set of people wearing white shirts is 7.
-
-## User Task
-
-Your task is to complete `solution()` which accepts a string as a parameter and returns an integer. You don't need to read the input, just use the parameter(s) of the function and write code within the function block and return the required answer.
-
----
-
-## Python 解法
-
-### 解题思路
-
-滑动窗口保持至多一个 0；若窗口含 0，可把窗口外的 1 换进来，同时用全串 1 的数量限制答案。
-
-### 正确性说明
-
-一次交换后形成的全 1 区间在原串中至多含一个 0，所以必被窗口枚举。反之任一此类窗口，只要有足够的 1 就能通过交换实现；min(窗口长度, 1 总数) 正确处理没有窗口外 1 的情况。
-
-### 复杂度分析
-
-时间 O(n)，额外空间 O(1)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 49. Longest Continuous Increasing Subarray](../49-longest-continuous-increasing-subarray/README.md) | [下一题: 51. Sum of weights of the mangoes](../51-sum-of-weights-of-the-mangoes/README.md) →

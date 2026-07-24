@@ -1,101 +1,60 @@
 # 54. Number String
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-math
+给定整数 `n`，按数位展开为字符串：每位非零数字补上其位权对应的 0，多个 term 用 ` + ` 连接后返回。例如 `35` 展开为 `30 + 5`。
 
-## Problem Statement
+## 直观理解
 
-You are given an integer `n` which needs to be expanded into a string based on the digits of the number and their place values. The expanded string must be returned.
+把整数看成印在黑板上的数字，每个数位独立「喊出自己的名字」。百位上的 `3` 喊「我代表 3 个 100」，于是展开成 `300`；十位上的 `5` 喊「我代表 5 个 10」，于是展开成 `50`；个位的 `4` 喊「我就是 4」。最后把所有人喊的内容用加号串起来。
 
-## Inputs & Outputs
+非零位才出声，零位自动静音（因为 `0` 乘以任何 10 的幂都是 0，不影响结果）。
 
-### Input Format
+## 关键观察
 
-The first and only line contains an integer `n`
+1. **位权即补零个数**：第 `i` 位（从左数，0-indexed）的位权是 `10^(len-1-i)`，对应在数字字符后面补 `len-1-i` 个零。
+2. **零位过滤**：若某位为 `'0'`，其 term 为 `'00...0'`，对展开式无贡献，跳过不影响结果。
+3. **输出构造**：所有 term 按原数位顺序（从左到右）拼接即可，顺序固定为原数的权值降序。
 
-### Output Format
+## 算法步骤
 
-A string representing the expanded form of the integer
+1. 将 `number` 转为字符串 `digits`。
+2. 遍历下标 `i`、字符 `digit`：
+   - 若 `digit != '0'`，计算补零数 `zeros = len(digits) - i - 1`；
+   - 构造 term `digit + '0' * zeros`，加入列表 `terms`。
+3. 若 `terms` 为空（输入为 `0`），返回 `'0'`；否则返回 `' + '.join(terms)`。
 
-## Examples
+## 举例走一遍
 
-### Example 1
+输入 `n = 35`。
 
-#### Input
+`digits = "35"`，长度 `2`。
 
-```
-n = 35
-```
+- `i=0, digit='3'`：非零，补零数 `2-0-1=1`，term = `'3' + '0' = '30'`
+- `i=1, digit='5'`：非零，补零数 `2-1-1=0`，term = `'5' + '' = '5'`
 
-#### Output
+`terms = ['30', '5']`，返回 `'30 + 5'`。
 
-```
-30 + 5
-```
+## 复杂度推导
 
-### Explanation
+- 遍历位数 `d = O(log₁₀ n)` 步，每步做一次字符串拼接（长度至多 `d+1`）。
+- Python 字符串不可变，每次 `+` 或 `join` 都会复制已有字符，故总时间为 `O(d²)`。
+- 输出字符串长度也为 `O(d²)`，这是不可避免的（展开后字符数 = 原位数 + 各 term 的零总数）。
 
-5 is in the 1's place, and 3 is in the 10's place.
+## 替代方案与权衡
 
-So, it can be expanded in the following way:
+- **逐位构建列表最后 join**：当前实现实际上用列表推导式隐式完成，与显式 append + join 等价，简洁性与效率兼得。
+- **递归展开**：对每一位递归生成子串，代码更直观但调用栈深度 `O(d)`，在 `d` 很大时不如迭代稳健。
+- **直接计算位权**：用除法取每位再乘回位权——对本题输出格式（字符串展开）不直接有用，但可验证展开式的数值正确性。
 
-```
-(3 x 10) + (5 x 1)
-```
+## 代码与测试
 
-This results in the output `30 + 5`
-
-### Example 2
-
-#### Input
-
-```
-73
-```
-
-#### Output
-
-```
-70 + 3
-```
-
-#### Explanation
-
-3 is in the 1's place, and 7 is in the 10's place.
-
-So, it can be expanded in the following way:
-
-```
-(7 x 10) + (3 x 1)
-```
-
-This results in an output of `70 + 3`
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-逐位把非零数字补上其位数对应的 0，并用加号连接；零位无需出现在展开式。
-
-### 正确性说明
-
-第 i 位数字乘以 10 的相应幂，十进制文本表示正是该数字后补对应数量的 0。所有非零位相加依据十进制位权展开必等于原数。
-
-### 复杂度分析
-
-设数字位数为 d，时间和输出空间均为 O(d²)（计入生成的展开文本）。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 53. Expensive Words](../53-expensive-words/README.md) | [下一题: 55. Message Encoding](../55-message-encoding/README.md) →

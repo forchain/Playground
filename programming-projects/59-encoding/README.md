@@ -1,111 +1,67 @@
 # 59. Encoding
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-string
+给定小写字符串 `message` 和整数 `key`，按如下规则编码：
 
-## Problem Statement
+1. 将字母映射为数字：`a` → 1，`b` → 2，…，`z` → 26。
+2. 从左到右遍历 `message`，每个字符的值依次加上 `key` 的每一位（循环使用）。
+3. 将所有和用逗号连接返回。
 
-You are given a string `message` of lowercase characters and an integer `key`. The string needs to be encoded using the integer based on the following rules:
+约束：`message` 至少 2 个字符，`key` 至少 2 位。
 
-1. Assign a number to each letter in the alphabet. 'a' corresponds to 1, 'b' corresponds to 2, 'c' corresponds to 3 and so on.
-2. Starting from the leftmost character of `message`, sum up the integer value of the first character with the first digit of `key`. Then, sum the integer value of the next character with the next digit of `key`. If the digits of `key` are exhausted, start from the first digit of `key` and continue till the characters of `message` are exhausted.
-3. Concatenate all the sums you have calculated into a single string, separated by commas, and return it.
+## 直观理解
 
-## Inputs & Outputs
+把 `key` 想象成一把循环钥匙，每拨一次得到一个数字。`message` 是排队等候的学生，每个学生报出自己的编号（a=1，b=2…），再从钥匙上领一个数字相加，就是他的得分。钥匙用完一圈就从头再来，直到所有人都有得分。
 
-### Input Format
+## 关键观察
 
-- The first line contains the `message` string
-- The second line contains the integer `key`
+- `key` 的位数独立于 `message` 长度，取第 `i` 个字符的钥匙数字时，只需要 `i mod key_len` 即可完成循环。
+- 每一步只做一次「字母→数字」转换 + 一次加法，时间是线性的。
+- 最终用 `join` 把所有和拼接，逗号分隔，无空格。
 
-### Input Constraint
+## 算法步骤
 
-- `message` has at least 2 characters
-- `message` contains only lowercase alphabets
-- `key` has at least 2 digits
+1. 将 `key` 转为字符串 `digits`，记录其长度 `key_len`。
+2. 初始化空列表 `sums`，用于存放每一步的和。
+3. 遍历 `message` 的每个字符 `char`，下标为 `index`：
+   - 计算字母值 `letter_value = ord(char) - ord('a') + 1`。
+   - 取出钥匙数字 `int(digits[index % key_len])`。
+   - 将 `letter_value + key_digit` 转为字符串后加入 `sums`。
+4. 返回 `','.join(sums)`。
 
-### Output Format
+## 举例走一遍
 
-- A string containing the different sums which have been calculated, separated by commas
-- No spaces after the commas
+输入：`message = "start"`，`key = 1357`。
 
-## Examples
+| 下标 | 字符 | 字母值 | 钥匙数字 | 和 |
+|------|------|--------|----------|----|
+| 0 | s | 19 | 1 | 20 |
+| 1 | t | 20 | 3 | 23 |
+| 2 | a | 1 | 5 | 6 |
+| 3 | r | 18 | 7 | 25 |
+| 4 | t | 20 | 1 | 21 |
 
-### Example 1
+拼接得 `20,23,6,25,21`，与期望输出一致。
 
-#### Input
+## 复杂度推导
 
-```
-start
-1357
-```
+- 遍历 `message` 一次，时间 `O(n)`，其中 `n = len(message)`。
+- `sums` 列表存放 `n` 个字符串，空间 `O(n)` 用于输出；额外空间 `O(1)`（不计输出）。
 
-#### Output
+## 替代方案与权衡
 
-```
-20,23,6,25,21
-```
+- **逐字符 I/O 拼接字符串**：用 `+=` 在循环中拼接字符串会产生 `O(n²)` 拷贝成本；列表 `append` + 最后 `join` 是 Python 最优线性方案。
+- **预计算字母表**：维护 `a~z` 的映射字典可省去每次 `ord` 运算，但增加内存且对 26 字符收益甚微——两种方式在实际场景下几乎无差异。
 
-#### Explanation
+## 代码与测试
 
-Start with the first character of `message`, which is 's'. Its integer value is 19. Add the first digit of `key`, which is 1, to 19. The integer value of 't' is 20. Adding this to the next digit of `key`, which is 3, gives you a sum of 23. This process continues until the end of the `message` string. The example is explained in the table below.
-
-| message            | s    | t    | a    | r    | t    |
-| ------------------ | ---- | ---- | ---- | ---- | ---- |
-| message int values | 19   | 20   | 1    | 18   | 20   |
-| key                | 1    | 3    | 5    | 7    | 1    |
-| sum                | 20   | 23   | 6    | 25   | 21   |
-
-So, the output for this example is: `20,23,6,25,21`
-
-### Example 2
-
-#### Input
-
-```
-masterpiece
-1939
-```
-
-#### Output
-
-```
-14,10,22,29,6,27,19,18,6,12,8
-```
-
-#### Explanation
-
-| message            | m    | a    | s    | t    | e    | r    | p    | i    | e    | c    | e    |
-| ------------------ | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
-| message int values | 13   | 1    | 19   | 20   | 5    | 18   | 16   | 9    | 5    | 3    | 5    |
-| key                | 1    | 9    | 3    | 9    | 1    | 9    | 3    | 9    | 1    | 9    | 3    |
-| sum                | 14   | 10   | 22   | 29   | 6    | 27   | 19   | 18   | 6    | 12   | 8    |
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-将 key 转成数字字符序列，按消息下标循环取键位并加到字母序号上。
-
-### 正确性说明
-
-下标 i 使用 i mod 键长，因此键耗尽后恰好从首位循环。每个位置计算题目规定的两项之和，按原顺序逗号连接，故编码正确。
-
-### 复杂度分析
-
-时间 O(n)，输出与辅助列表空间 O(n)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 58. Column With Maximum Sum](../58-column-with-maximum-sum/README.md) | [下一题: 60. Valid Coupon](../60-valid-coupon/README.md) →

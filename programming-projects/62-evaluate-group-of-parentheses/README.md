@@ -1,112 +1,70 @@
-# 62. Evaluate group of parentheses
+# 62. Evaluate Group of Parentheses
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-string
+给定一个合法括号字符串，每个左括号 `"("` 都有对应的右括号 `")"`。按以下规则计算总分：
 
-stack
+- 子串 `s = "()"` 得 1 分；
+- 子串 `s1s2` 得分为 `score(s1) + score(s2)`，如 `()()` 得 `1 + 1 = 2`；
+- 子串 `"(s)"` 得分为 `2 * score(s)`；
+- 返回字符串的总分（整数）。
 
-## Problem Statement
+## 直观理解
 
-You are given a balanced parentheses string. That is, each open `"("` has corresponding closed `")"`. You have to compute the total score based on the following rules:
+把括号看作一层一层的"房间"。进入一个房间就在外面乘 2，离开时房间内的积分翻倍再汇入外层。相邻的并行房间靠加法合并。比如 `(())` 里，外层乘 2 作用在内层积分上，内层 `()` 贡献 1，所以 `2 * 1 = 2`。
 
-- Substring `s = "()"` has score 1,
-- Substring `s1s2` has total score as score of `s1` + score of `s2`, for ex `()()` has total score `1 + 1 = 2`
-- Substring `"(s)"` has total score as `2` * score of `"s"`.
-- Calculate the total score of the given expression and return it as integer.
+## 关键观察
 
-## Input & Output
+1. **嵌套层级的乘法规律**：`"(s)"` 的分值是内部分数的两倍，每多一层嵌套就多乘一次 2。
+2. **并列组合的加法规律**：同一层相邻的子表达式用加法合并，例如 `()()` 相当于 `1 + 1`。
+3. **栈模拟的充分性**：用栈维护每一层当前已累计的分数，左括号开新层，右括号弹出内层积分、乘 2 或加 1 后合并到父层，即可完整还原递归求值过程。
 
-### Input Format
+## 算法步骤
 
-The first line and only line contains a string
+1. 初始化栈 `[0]`，表示最外层（根）的累计分数。
+2. 从左到右遍历字符串的每个字符：
+   - 遇到 `"("`：在栈顶压入 `0`，开启新的一层嵌套。
+   - 遇到 `")"`：弹出内层分数 `inside`：
+     - 若 `inside == 0`（该括号对内为空），加 `1` 到栈顶父层；
+     - 否则，将 `2 * inside` 加到栈顶父层。
+3. 遍历结束后，栈中唯一元素即为总分，返回它。
 
-### Input Constraints
+## 举例走一遍
 
-The string is a balanced parentheses string with at least one pair of balanced parentheses
+输入：`"(()(()))"`
 
-### Output Format
+| 步骤 | 字符 | 栈变化（简化表示） | 说明 |
+|------|------|--------------------|------|
+| 1 | `"("` | `[0, 0]` | 开启第 1 层 |
+| 2 | `"("` | `[0, 0, 0]` | 开启第 2 层（内层为空） |
+| 3 | `")"` | `[0, 1]` | 内层 `inside=0`，加 1 → 父层变为 1 |
+| 4 | `"("` | `[0, 1, 0]` | 开启第 3 层 |
+| 5 | `"("` | `[0, 1, 0, 0]` | 开启第 4 层（内层为空） |
+| 6 | `")"` | `[0, 1, 1]` | 内层 `inside=0`，加 1 → 栈顶变 1 |
+| 7 | `")"` | `[0, 3]` | 内层 `inside=1`，`2*1=2` 加到父层 → `1+2=3` |
+| 8 | `")"` | `[6]` | 内层 `inside=3`，`2*3=6` 加到根层 |
 
-An integer representing the total score of the string
+最终返回 `6`，与预期一致。
 
-## Examples
+## 复杂度推导
 
-### Example 1
+- 每个字符只被处理一次，遍历字符串是 `O(n)`。
+- 栈的深度最多为字符串长度 `n`，故额外空间 `O(n)`。
+- 无冗余计算或重复扫描，时间和空间复杂度均与输入规模线性相关。
 
-#### Input
+## 替代方案与权衡
 
-```
-(()(()))
-```
+- **递归求值**：把括号匹配找出来再递归计算，逻辑直观，但需要显式维护匹配位置（可用栈或预计算），且递归深度最坏 `O(n)`；对超长字符串有栈溢出风险。
+- **用乘积因子模拟**：遍历时记录当前累计的 2 的幂次，遇到 `")"` 时直接乘到结果上，省去显式栈，适用于仅需最终分数的场景；但不支持调试中间状态，也不易扩展到其他组合规则。
 
-#### Output
+## 代码与测试
 
-```
-6
-```
-
-#### Explanation
-
-The `(` at index `0` closes only at the end of the string. So, whatever comes within this will be multiplied by 2.
-
-The next `(` at index `1` closes at index `2`, so, this adds 1 to the result.
-
-The next `(` at index `3` closes at index `6`. So, whatever comes between index `3` and `6` will be multiplied by 2.
-
-The last `(` at index `4` closes at index `5`, so, 1 is added to the result
-
-Therefore, the result is `2 * ((2 * 1) + 1) = 6`
-
-### Example 2
-
-#### Input
-
-```
-()((()))
-```
-
-#### Output
-
-```
-5
-```
-
-#### Explanation
-
-The `(` at index `0` closes at index `1`. So, 1 is added to the result.
-
-The next `(` at index `2` closes at index `7`. So, whatever comes between index `2` and `7` will be multiplied by 2.
-
-The next `(` at index `3` closes at index `6`. So, whatever comes between index `3` and `6` will be multiplied by 2.
-
-The last `(` at index `4` closes at index `5`, so, 1 is added to the result
-
-Therefore, the result is `1 + (2 * 2 * 1) = 5`
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-栈中保存每层括号内已完成表达式的分数；闭括号时，空内容计 1，否则内部和乘 2。
-
-### 正确性说明
-
-遇到左括号建立新层；遇到右括号时该层内容已经全部求值，按 ()=1 或 (A)=2A 合并到父层。相邻组通过加到同一父层实现 A+B，故归纳可得最终栈底为完整表达式分数。
-
-### 复杂度分析
-
-时间 O(n)，嵌套栈空间 O(n)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 61. Compress String](../61-compress-string/README.md) | [下一题: 63. Unique Triplets Whose Sum Equals n](../63-unique-triplets-whose-sum-equals-n/README.md) →

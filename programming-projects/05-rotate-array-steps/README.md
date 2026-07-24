@@ -1,97 +1,54 @@
 # 5. Rotate Array Steps
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-array
+给定整数数组 `arr`（共 `n` 个元素）和整数 `k`，将数组向右旋转 `k` 步（`k` 为正整数，不超过 1000）。旋转后每个元素右移一位，末尾元素循环到开头。例如 `[1,2,3]` 右旋 1 步得到 `[3,1,2]`。返回旋转后的数组。
 
-rotation
+## 直观理解
 
-## Problem Statement
+把数组想象成一列环形的停车位，车只能整体向后平移 `k` 格，最后那 `k` 辆车会绕到最前面。如果 `k` 刚好等于车位总数，相当于转了一圈回到原位——所以 `k` 对长度取余是第一步，避免白转一整圈。
 
-You are given an array `arr` of integers containing `n` elements and an integer `k`. Rotate the array to the right by `k` steps, where `k` can be any positive integer (less than or equal to 1000). Rotation means each element of the array is shifted right by one position, and the last element moves to the beginning. For example, rotating `[1, 2, 3]` by 1 step results in `[3, 1, 2]`.
+## 关键观察
 
-## Input & Output
+- 右旋 `k` 步，等价于把末尾 `k` 个元素整体挪到数组开头，其余元素顺序不变。
+- 旋转 `n` 步（数组长度）会完全恢复原状，所以只需要关心 `k % n`。
+- 当 `k == 0` 时，无需旋转，直接返回原数组拷贝。
 
-### Input Format
+## 算法步骤
 
-- First line contains an integer `n`, the size of the array `arr`.
-- Second line contains `n` space-separated integers, representing the elements of the array `arr`.
-- Third line contains an integer `k`.
+1. 边界检查：若 `arr` 为空，返回空列表。
+2. 取余：`k = k % len(arr)`，消除完整的无效旋转。
+3. 若 `k == 0`，直接返回 `arr[:]`（拷贝）。
+4. 否则返回 `arr[-k:] + arr[:-k]`，即末尾 `k` 个与前面 `n-k` 个拼接。
 
-### Input Constraints
+## 举例走一遍
 
-- 1 <= n <= 100
-- -10^4 <= arr[i] <= 10^4
-- 1 <= k <= 10^4
+输入：`arr=[1,2,3,4,5], k=2`
 
-### Output Format
+- `k % 5 = 2`，非零，进入旋转分支。
+- `arr[-2:]` → `[4,5]`（最后 2 个）
+- `arr[:-2]` → `[1,2,3]`（前面的 3 个）
+- 拼接结果：`[4,5,1,2,3]` ✓
 
-- Output the rotated array as a **space-separated string**.
+## 复杂度推导
 
-## Examples
+- 取余 `O(1)`，切片各 `O(k)` 和 `O(n-k)`，拼接 `O(n)`，整体 **时间 O(n)**。
+- 结果数组长度为 `n`，**空间 O(n)**（输入数组的拷贝）。
 
-### Example 1
+## 替代方案
 
-#### Input
+- **暴力模拟**：每次旋转一位，重复 `k` 次，时间 O(n·k)，容易超时。
+- **环状替换**：按环依次放回正确位置，O(1) 额外空间但实现复杂，容易遇到循环引用问题。
+- 本题的切片拼接是最简洁直接的方案。
 
-```
-5
-1 2 3 4 5
-2
-```
+## 代码与测试
 
-#### Output
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-```
-4 5 1 2 3
-```
-
-#### Explanation
-
-Rotating `[1, 2, 3, 4, 5]` two steps to the right results in `[4, 5, 1, 2, 3]`.
-
-### Example 2
-
-#### Input
-
-```
-6
-10 20 30 40 50 60
-4
+```bash
+python3 -m unittest -v
 ```
 
-#### Output
+---
 
-```
-40 50 60 10 20 30
-```
-
-#### Explanation
-
-Rotating `[10, 20, 30, 40, 50, 60]` four steps to the right results in `[40, 50, 60, 10, 20, 30]`.
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-右移 k 位等价于把最后 k 个元素整体放到数组开头；先对长度取模。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(n)`
-
-> 注意：原 Example 2 的输出与“右移 4 位”矛盾；正确结果为 `30 40 50 60 10 20`，测试采用可复算结果。
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 4. Remove All Vowels](../04-remove-all-vowels/README.md) | [下一题: 6. Second Largest Element](../06-second-largest-element/README.md) →

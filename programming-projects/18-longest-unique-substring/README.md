@@ -1,107 +1,68 @@
 # 18. Longest Unique Substring
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-string
+给定字符串 `s`，找出其中**所有字符都不重复的最长子串**的长度。子串是原字符串中连续的一段字符。
 
-two pointer
+样例：`s="abcabcbb"` 输出 `3`（最长无重复子串为 "abc"）；`s="bbbbb"` 输出 `1`（最长无重复子串为 "b"）。
 
-sliding window
+## 直观理解
 
-## Problem Statement
+把字符串想象成一条铁轨，每个字符是一节车厢。我们要找到最长的连续车厢段落，其中没有任何两节车厢是同一种类的。如果某节车厢的类型在当前段落中已经出现过，就必须把铁轨切到该类型最后一次出现的位置之后，重新开始数。
 
-Given a string `s`, find the length of the longest substring with all unique characters. The substring should not contain any repeating characters.
+## 关键观察
 
-## Input & Output
+1. **滑动窗口是天然的工具**：维护一个左边界 `left` 和右边界 `right` 之间的窗口，保证窗口内字符唯一。当右边新进的字符与窗口内某字符冲突时，左边界直接跳到该字符上次出现位置的右侧。
+2. **last_seen 字典记录每个字符的最新位置**：每次遍历到一个字符，如果它之前见过且位置在 `left` 之后，就说明它在当前窗口内产生了冲突，必须移动 `left`。
+3. **窗口大小即为候选答案**：`right - left + 1` 实时反映了当前无重复窗口的长度，取最大值即为全局最优。
 
-### Input Format
+## 算法步骤
 
-- A single string `s` consisting of lowercase English letters.
+1. 初始化 `last_seen = {}`（记录每个字符的最新下标），`left = 0`（左边界），`best = 0`（最优长度）。
+2. 用 `right` 从 0 到 `len(s)-1` 枚举每个字符的下标，`ch` 为字符本身。
+3. 若 `ch` 在 `last_seen` 中且其记录的位置 `≥ left`，说明 `ch` 在当前窗口内冲突，将 `left` 更新为 `last_seen[ch] + 1`。
+4. 将 `ch` 的最新位置更新为 `right`。
+5. 用 `best = max(best, right - left + 1)` 更新最优长度。
+6. 遍历结束返回 `best`。
 
-### Input Constraints
+## 举例走一遍
 
-- 1 ≤ |s| ≤ 10^5
+输入：`s = "abcabcbb"`
 
-### Output Format
+| Step | `right` | `ch` | `last_seen` before | `left` before | `left` after | `best` | 窗口 |
+|------|---------|------|--------------------|---------------|--------------|--------|------|
+| 1 | 0 | a | {} | 0 | 0 | 1 | "a" |
+| 2 | 1 | b | {a:0} | 0 | 0 | 2 | "ab" |
+| 3 | 2 | c | {a:0,b:1} | 0 | 0 | 3 | "abc" |
+| 4 | 3 | a | {a:0,b:1,c:2} | 0 | 0+1=1 | 3 | "bca" |
+| 5 | 4 | b | {a:3,b:1,c:2} | 1 | 1+1=2 | 3 | "cab" |
+| 6 | 5 | c | {a:3,b:4,c:2} | 2 | 2+1=3 | 3 | "abc" |
+| 7 | 6 | b | {a:3,b:4,c:5} | 3 | 4+1=5 | 3 | "cb" |
+| 8 | 7 | b | {a:3,b:6,c:5} | 5 | 6+1=7 | 3 | "b" |
 
-- Return an integer, the length of the longest substring with unique characters.
+**Step 4 详细说明**：当 `right=3, ch='a'` 时，`last_seen['a']=0 ≥ left=0`，说明 `'a'` 在当前窗口内产生了重复（窗口 "abca" 中的第一个 `'a'`）。此时把 `left` 跳到 `0+1=1`，相当于把窗口从 "abca" 收缩成 "bca"，去掉冲突的 `'a'`。之后的步骤同理，每次遇到重复字符就把 `left` 跳过该字符上一次出现的位置。
 
-## Examples
+最终 `best=3`，对应子串 "abc"。✓
 
-### Example 1
+## 复杂度推导
 
-#### Input
+- **时间复杂度**：`right` 从 0 遍历到 `n-1`，每个字符最多被访问常数次（一次由 `right`，一次由 `left` 跳过），故总时间 `O(n)`。
+- **空间复杂度**：`last_seen` 字典最多存 `n` 个不同的字符（每个字符一个键），最坏情况 `O(n)`；对于固定字符集（如小写拉丁字母 26 个）则是 `O(1)`。
 
-```
-abcabcbb
-```
+## 替代方案与权衡
 
-#### Output
+- **暴力枚举所有子串**：枚举所有 `O(n²)` 个子串并逐个用集合检查重复，复杂度 `O(n³)`，对大数据直接爆炸。优点是思路最直观，适合 n ≤ 100 的小数据场景。
+- **固定大小数组替代哈希表**：当字符集大小固定且已知（如 ASCII 128 或小写字母 26）时，用数组记录每个字符的最新位置比字典更快——数组是 O(1) 随机访问且无哈希冲突，但通用性差，遇到 Unicode 或未知字符集就失效。
+- **分治法**：在每个区间找跨越中点的最大无重复子串，递归合并，复杂度 `O(n log n)`。思路比滑动窗口复杂，而滑动窗口用单次遍历就能拿到线性时间最优解，分治法在这道题里没有优势。
 
-```
-3
-```
+## 代码与测试
 
-#### Explanation
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-The longest substring with unique characters is "abc", which has a length of 3.
-
-### Example 2
-
-#### Input
-
-```
-bbbbb
-```
-
-#### Output
-
-```
-1
-```
-
-#### Explanation
-
-All characters in the string are the same. The longest substring with unique characters is "b", with a length of 1.
-
-### Example 3
-
-#### Input
-
-```
-pwwkew
+```bash
+python3 -m unittest -v
 ```
 
-#### Output
+---
 
-```
-3
-```
-
-#### Explanation
-
-The longest substring with unique characters is "wke", which has a length of 3. Note that "pwke" is not valid because "k" is repeated.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-滑动窗口始终保持无重复；遇到窗口内旧字符时把左边界跳到其上次位置之后。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(k)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 17. Sort by Frequency](../17-sort-by-frequency/README.md) | [下一题: 19. Longest Prefix Match](../19-longest-prefix-match/README.md) →

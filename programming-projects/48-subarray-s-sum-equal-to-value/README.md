@@ -1,101 +1,66 @@
-# 48. Subarray's Sum Equal To Value
+# 48. Subarray's Sum Equal to Value
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-array
+给定整数数组 `arr[]`，统计所有元素和等于目标值 `x` 的连续子数组数量。
 
-subarray
+接口：`solution(n, x, arr)`。
 
-two pointer
+样例：`n=6, x=3, arr=[1,2,3,-3,1]` 输出 `4`（子数组 `[1,2]`、`[1,2,3,-3]`、`[2,3,-3,1]`、`[3]`）；`n=3, x=2, arr=[1,1,1]` 输出 `2`（子数组 `[1,1]` 出现在索引 0-1 和 1-2）。
 
-## Problem Statement
+## 直观理解
 
-You are given an array of integers `arr[]`. Your task is to find and count all subarrays that have a sum equal to a given target value `x`.
+把数组想象成一条流水线上依次经过的产品，每个产品有一个重量值。我们想知道有多少对「起点和终点」之间的距离（沿途产品重量之和）恰好等于目标重量 `x`。
 
-## Input & Output
+前缀和就像一个累积重量计——走到第 `j` 个位置时，计数值是 `prefix[j]`（包含第 `j` 个产品的重量）。如果从第 `i` 个位置到第 `j` 个位置的重量之和等于 `x`，那么 `prefix[j] - prefix[i-1] = x`，即 `prefix[i-1] = prefix[j] - x`。所以问题变成：**走到当前位置时，之前有多少个前缀和等于「当前前缀和减 x」？**
 
-### Input Format
+## 关键观察
 
-- The first line is an integer `n`, which represents the number of integers in the array
-- The next line represents the integer `x`
-- The next line contains `n` space-separated integer values of `arr`
+1. **前缀和公式**：子数组 `arr[i..j]` 的和等于 `prefix[j] - prefix[i-1]`（约定 `prefix[-1] = 0`），等于目标值 `x` 当且仅当 `prefix[i-1] = prefix[j] - x`。
+2. **哈希表计数**：用哈希表记录每个前缀和出现次数，扫到位置 `j` 时查 `prefix[j] - x` 出现了几次，就有几个合法起点。
+3. **单次遍历**：从左到右扫一遍，每一步都是「查表 + 更新表」，总时间 O(n)。
 
-### Input Constraints
+## 算法步骤
 
-For the input n, `n >= 2`
+1. 初始化哈希表 `seen = {0: 1}`（空前缀出现一次），`prefix = 0`，`answer = 0`。
+2. 遍历数组每个元素 `value`：
+   - `prefix += value`
+   - `answer += seen.get(prefix - x, 0)`（以当前节点为右端点的合法子数组数）
+   - `seen[prefix] = seen.get(prefix, 0) + 1`（记录当前前缀和）
+3. 返回 `answer`。
 
-### Output Format
+## 举例走一遍
 
-An integer representing the total number of subarrays whose sum is equal to `x`
+输入：`n=6, x=3, arr=[1,2,3,-3,1]`。
 
-## Examples
+| 步 | value | prefix | `prefix - x` | 查表得 | answer 累计 | seen 更新 |
+|---|-------|--------|-------------|-------|------------|----------|
+| 0 | 1 | 1 | -2 | 0 | 0 | {0:1, 1:1} |
+| 1 | 2 | 3 | 0 | 1 | 1 | {0:1, 1:1, 3:1} |
+| 2 | 3 | 6 | 3 | 1 | 2 | {0:1, 1:1, 3:1, 6:1} |
+| 3 | -3 | 3 | 0 | 1 | 3 | {0:1, 1:1, 3:2, 6:1} |
+| 4 | 1 | 4 | 1 | 1 | 4 | {0:1, 1:2, 3:2, 6:1, 4:1} |
 
-### Example 1
+返回 `4` ✓。
 
-#### Input
+## 复杂度推导
 
-```
-6
-3
-1 2 3 -3 1
-```
+- **时间**：单次遍历数组，O(n) 时间、O(1) 指针操作；哈希表查询和插入平均 O(1)，整体 O(n)。
+- **空间**：哈希表最多存 n+1 个不同的前缀和，O(n) 额外空间（输入数组本身不计）。
 
-#### Output
+## 替代方案与权衡
 
-```
-4
-```
+- **枚举起点终点 O(n²)**：对每个起点 `i` 从 `i` 向右累加到 `j`，等于 `x` 时计数。思路直观，但对大数组会超时。
+- **滑动窗口**：当数组含负数时，窗口无法保证单调收放（遇到负数左边界右移后总和可能反而变大），不适用本题。
 
-#### Explanation
+## 代码与测试
 
-Consider the subarrays `[1, 2]`, `[1, 2, 3, -3]`, `[2, 3, -3, 1]`, `[3]`. All these 4 subarrays sum up to 3.
-
-### Example 2
-
-#### Input
-
-```
-3
-2
-1 1 1
-```
-
-#### Output
-
-```
-2
-```
-
-#### Explanation
-
-The subarrays `[1, 1]`, at indices 0 and 1, `[1, 1]`, at indices 1 and 2
-
-## User Task
-
-Your task is to complete the function `solution()` which takes in the integers `n`, `x` and the array `arr` as parameters and returns an integer. You don't need to read the input as a string. Just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-维护前缀和出现次数；当前前缀减去目标值若曾出现，每次出现都对应一个合法起点。
-
-### 正确性说明
-
-子数组 i..j 的和等于 prefix[j]-prefix[i-1]。因此它等于目标当且仅当旧前缀为当前前缀减目标；哈希表准确计数所有旧前缀，且每个子数组只在其右端点被计一次。
-
-### 复杂度分析
-
-时间 O(n)，空间 O(n)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，测试用例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
 
-> 原题样例 1 声明 n=6，但只列出 5 个数组元素；测试按实际列出的数组执行，其结果仍为 4。
+---
+
+← [上一题: 47. Money Bill Count](../47-money-bill-count/README.md) | [下一题: 49. Longest Continuous Increasing Subarray](../49-longest-continuous-increasing-subarray/README.md) →

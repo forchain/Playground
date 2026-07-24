@@ -1,96 +1,63 @@
 # 49. Longest Continuous Increasing Subarray
 
-> 难度与建议用时：Hard-1 45 mins
+## 题目
 
-array
+给定整数数组 `arr[]`，求最长连续严格递增子数组的长度。接口 `solution(n, arr)`。
 
-subarray
+样例：`[1,3,5,4,7,8,9]` 输出 `4`（子数组 `[4,7,8,9]`）；`[2,4,6,5,8]` 输出 `3`（子数组 `[2,4,6]`）。
 
-sliding window
+## 直观理解
 
-## Problem Statement
+想象你在记录一列股票的每日收盘价，走过每一天只要涨了就继续持有、跌了就当天清仓重来。**当前连续涨了多少天**就是"以今天结尾的最长递增段"，而历史最高纪录就是答案。这个"跌了立刻重来"的直觉正是线性扫描的核心。
 
-Given an unsorted array of integers `arr[]`, find the length of the longest continuous increasing subarray (subarray with strictly increasing elements)
+## 关键观察
 
-## Input & Output
+1. **断点即重启**：当 `arr[i] <= arr[i-1]` 时，任何包含 `arr[i-1]` 的递增段都在 `i-1` 处断裂，只能从 `i` 重新计数。
+2. **最优解必以某点结尾**：最长递增子数组一定有右端点，扫描时维护"以当前位置结尾的当前段长度"即可覆盖所有候选。
+3. **单遍历就够**：答案只取决于相邻元素的比较关系，一遍扫描即可同时维护当前长度和全局最大。
 
-### Input Format
+## 算法步骤
 
-- The first line is an integer `n`, which represents the number of integers in the array
-- The next line contains `n` space-separated integer values of `arr`
+1. **初始化**：`best = current = 1`（单元素数组长度至少为 1）。
+2. **从第二个元素开始扫描**（索引 1 到 len(arr)-1）：
+   - 若 `arr[i] > arr[i-1]`：`current += 1`（延续当前递增段）。
+   - 否则：`current = 1`（从当前位置重新开始）。
+   - 每轮用 `best = max(best, current)` 更新全局最大。
+3. 返回 `best`。
 
-### Input Constraints
+## 举例走一遍
 
-For the input n, `n >= 2`
+输入：`[1, 3, 5, 4, 7, 8, 9]`
 
-### Output Format
+| 索引 | 当前值 | 前值 | 比较 | current | best |
+|------|--------|------|------|---------|------|
+| 1    | 3      | 1    | 涨  | 2       | 2    |
+| 2    | 5      | 3    | 涨  | 3       | 3    |
+| 3    | 4      | 5    | 跌  | 1       | 3    |
+| 4    | 7      | 4    | 涨  | 2       | 3    |
+| 5    | 8      | 7    | 涨  | 3       | 3    |
+| 6    | 9      | 8    | 涨  | 4       | 4    |
 
-An integer representing the length of the longest continuous increasing subarray. For Example 1, the output will be
+返回 `4`（子数组 `[4, 7, 8, 9]`）。
 
-## Examples
+## 复杂度推导
 
-### Example 1
+- **时间**：每个元素恰好访问一次，比较操作 O(1)，总计 **O(n)**。
+- **空间**：只用了两个整数变量 `best` 和 `current`，**O(1)** 额外空间。
 
-#### Input
+## 替代方案与权衡
 
-```
-7
-1 3 5 4 7 8 9
-```
+- **暴力枚举**：枚举所有 O(n²) 子数组再判断递增性，O(n³) 时间，大数组必超时。
+- **动态规划（记忆化）**：从左到右记录以每个位置结尾的最长递增段，状态转移相同但多了 O(n) 空间，本质上等价但更费内存。
 
-#### Output
+## 代码与测试
 
-```
-4
-```
-
-#### Explanation
-
-Consider the subarray `[4, 7, 8, 9]`. This is the longest increasing subarray possible. You will then return 4 as the output.
-
-### Example 2
-
-#### Input
-
-```
-5
-2 4 6 5 8
-```
-
-#### Output
-
-```
-3
-```
-
-#### Explanation
-
-Consider the subarray `[2, 4, 6]`. This is the longest increasing subarray possible. You will then return 3 as the output.
-
-## User Task
-
-Your task is to complete the function `solution()` which takes in the integers `n` and the array `arr` as parameters and returns an integer. You don't need to read the input as a string. Just write code within the function block directly. You don't need to read the input as a string, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-线性扫描并维护以当前位置结尾的严格递增连续段长度。
-
-### 正确性说明
-
-若当前值大于前值，唯一可延续的连续段长度加一；否则任何跨越该断点的段都不递增，只能从当前值重启。最大记录因此覆盖所有递增段。
-
-### 复杂度分析
-
-时间 O(n)，空间 O(1)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 48. Subarray's Sum Equal to Value](../48-subarray-s-sum-equal-to-value/README.md) | [下一题: 50. Longest Set of Consecutive People Wearing White Shirts](../50-longest-set-of-consecutive-people-wearing-white-shirts/README.md) →

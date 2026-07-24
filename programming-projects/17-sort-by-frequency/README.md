@@ -1,106 +1,59 @@
 # 17. Sort by Frequency
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-array
+给定整数数组，按元素出现频率的**降序**排列；频率相同时，较小的值排在前面。返回排列后的数组。
 
-sorting
+样例：`[4,5,6,5,4,3]` 输出 `[4,4,5,5,3,6]`；`[1,2,2,3,3]` 输出 `[2,2,3,3,1]`。
 
-frequency
+## 直观理解
 
-## Problem Statement
+把数组想象成一次投票点票：先数出每个人（每个数）被投了几票，然后按票数从高到低排成一列。票数相同时，编号小的人排在前面——很自然的规则。
 
-Given an array of integers, sort the array in decreasing order of frequency of elements. If two elements have the same frequency, the one with the smaller value should come first.
+## 关键观察
 
-## Input & Output
+1. **排序键 = (负频率, 值)**：负频率实现频率降序，值实现同频时升序，两者组合即题目要求。
+2. **频率统计是瓶颈**：用 `Counter` 遍历数组一次即可，时间 `O(n)`。
+3. **Python `sorted` 是稳定的高效排序**：底层是 TimSort，`O(n log n)` 足够快。
 
-### Input Format
+## 算法步骤
 
-- The first line contains an integer `n`, the size of the array.
-- The second line contains `n` integers, the elements of the array.
+1. 用 `Counter` 统计数组中每个值的出现次数。
+2. 以 `(-频率, 值)` 为键对原数组排序：`sorted(arr, key=lambda v: (-counts[v], v))`。
+3. 返回排序结果。
 
-### Input Constraints
+## 举例走一遍
 
-- 1 ≤ n ≤ 100
-- -10^3 ≤ array[i] ≤ 10^3
+输入：`[4, 5, 6, 5, 4, 3]`。
 
-### Output Format
+频率统计：4→2, 5→2, 6→1, 3→1。
 
-- Return the sorted array as a **space-separated string**.
+按 `(-freq, value)` 排序：
+- 4: (-2, 4)，5: (-2, 5)，3: (-1, 3)，6: (-1, 6)
+- 先按第一个键排：-2 在 -1 前面，所以 4,5 先于 3,6
+- 同频率组内按第二个键排：4 < 5，所以 4 在 5 前；3 < 6，所以 3 在 6 前
 
-## Examples
+结果：`[4, 4, 5, 5, 3, 6]` ✓
 
-### Example 1
+## 复杂度推导
 
-#### Input
+- `Counter(arr)` 遍历数组：`O(n)` 时间，`O(k)` 空间（`k` 为不同元素数）。
+- `sorted` 对 `n` 个元素排序：`O(n log n)` 时间，`O(n)` 空间（Python TimSort 额外空间）。
+- 总时间 `O(n log n)`，总空间 `O(n)`（排序结果数组）。
 
-```
-6
-4 5 6 5 4 3
-```
+## 替代方案与权衡
 
-#### Output
+- **分桶按频率分组再拼接**：先按值分组，再按频率排序，最后拼接。时间仍 `O(n log n)`，但代码更繁琐，除非数据分布极端（频率种类很少），不值得为这点差异改写。
+- **堆排序思路**：用最大堆维护频率，依次弹出。`O(n log k)`，但实现复杂，对本题数据量无必要。
 
-```
-4 4 5 5 3 6
-```
+## 代码与测试
 
-#### Explanation
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-The frequency of elements is:
-
-- 4: 2 times
-- 5: 2 times
-- 6: 1 time
-- 3: 1 time
-
-Since 4 and 5 have the highest frequency, they come first. Between 4 and 5, 4 is smaller, so it comes first. The remaining elements are sorted by their values.
-
-### Example 2
-
-#### Input
-
-```
-5
-1 2 2 3 3
+```bash
+python3 -m unittest -v
 ```
 
-#### Output
+---
 
-```
-2 2 3 3 1
-```
-
-#### Explanation
-
-The frequency of elements is:
-
-- 2: 2 times
-- 3: 2 times
-- 1: 1 time
-
-Since 2 and 3 have the highest frequency, they come first. Between 2 and 3, 2 is smaller, so it comes first. The remaining element is 1.
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-排序键先使用负频次实现频次降序，再使用元素值实现同频时升序。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n log n)`
-- 空间复杂度：`O(k)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 16. String Compression](../16-string-compression/README.md) | [下一题: 18. Longest Unique Substring](../18-longest-unique-substring/README.md) →

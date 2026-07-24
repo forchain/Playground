@@ -1,89 +1,60 @@
 # 19. Longest Prefix Match
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-string
+给定两个字符串 `s1` 和 `s2`，求它们的最长公共前缀。如果不存在公共前缀，返回空字符串。
 
-## Problem Statement
+样例：`s1="abcd", s2="abcxyz"` 输出 `"abc"`；`s1="hello", s2="world"` 输出 `""`。
 
-You are given two strings `s1` and `s2`. Your task is to find the longest prefix string that is common to both `s1` and `s2`. If no such prefix exists, return an empty string.
+## 直观理解
 
-## Input & Output
+把两个字符串想象成两条并排的传送带，字符从左端一一对应输出。从首字符开始同步检查，一旦遇到不同的字符就停下——两段共同走过的部分就是公共前缀。这就像比对两根尺子的刻度，从零刻度开始对齐，谁先"断档"谁就结束了。
 
-### Input Format
+## 关键观察
 
-- The first line contains the string `s1`.
-- The second line contains the string `s2`.
+1. **前缀长度受短串限制**：无论前缀多长，最多不超过较短字符串的长度 `min(len(s1), len(s2))`。
+2. **第一次字符不同的位置即答案边界**：一旦发现 `s1[i] != s2[i]`，前缀长度确定为 `i`，无需继续比较。
+3. **线性遍历足以得出答案**：只需从左到右扫一遍，时间复杂度天然为 `O(min(n,m))`。
 
-### Input Constraints
+## 算法步骤
 
-- `1 <= len(s1), len(s2) <= 10^5`
-- Both strings contain only lowercase English letters ('a' to 'z').
+1. 初始化指针 `index = 0`。
+2. 当 `index` 未越界且当前两字符相等时，`index` 自增一位。
+3. 返回 `s1[:index]`（即公共前缀片段）。
 
-### Output Format
+## 举例走一遍
 
-- A single string representing the longest common prefix between `s1` and `s2`.
+` s1 = "abcd", s2 = "abcxyz" `：
 
-## Examples
+| 位置 | `s1[index]` | `s2[index]` | 相等？ | index |
+|------|------------|------------|-------|-------|
+| 0    | a          | a          | 是    | 1     |
+| 1    | b          | b          | 是    | 2     |
+| 2    | c          | c          | 是    | 3     |
+| 3    | d          | x          | 否    | 停止  |
 
-### Example 1
+返回 `s1[:3] = "abc"`。
 
-#### Input
+另一个例子 `s1="hello", s2="world"`：位置 0 时 `h != w`，直接停止，`index=0`，返回 `""`。
 
-```
-abcd
-abcxyz
-```
+## 复杂度推导
 
-#### Output
+- **时间复杂度**：`O(min(n, m))`。最坏情况是整个较短字符串都比较完毕才停止，需要逐字符比较一次。
+- **空间复杂度**：`O(1)` 额外空间（仅用一个整数指针），输出切片 `s1[:index]` 计入输入空间。
 
-```
-abc
-```
+## 替代方案与权衡
 
-#### Explanation
+- **二分搜索**：先比较长度，取较短串长度的二分查找范围，每次取中点比较前缀是否相等，可将时间降至 `O(log(min(n,m)))` 每次比较仍有 `O(k)` 开销，总体不如线性扫描简洁。
+- **Python 内置**：`os.path.commonprefix` 按字符逐个比较，与本算法等价，但通用性略差。
 
-The common prefix between `s1` and `s2` is "abc".
+## 代码与测试
 
-### Example 2
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-#### Input
-
-```
-hello
-world
-```
-
-#### Output
-
+```bash
+python3 -m unittest -v
 ```
 
-```
+---
 
-#### Explanation
-
-The strings `s1` and `s2` have no common prefix, so the result is an empty string.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-从首字符同步比较，第一次不同的位置就是公共前缀的结束边界。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(min(n,m))`
-- 空间复杂度：`O(min(n,m))`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 18. Longest Unique Substring](../18-longest-unique-substring/README.md) | [下一题: 20. Smallest Unique Substring](../20-smallest-unique-substring/README.md) →

@@ -1,128 +1,66 @@
-# 58. Column With Maximum Sum
+# 58. Column with Maximum Sum
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-array
+把一个数组按长度 `n` 分成若干组，然后将这些组上下堆叠成矩阵。求矩阵中**列和最大**的列号（1-indexed）；若有多列并列最大和，返回列号最小的那一列。接口 `solution(values, width)`。
 
-## Problem Statement
+样例：`[4,14,12,7,14,16,5,13,7,16,11,19], width=4` 输出 `2`（列和分别为 25, 46, 28, 39）；`[14,9,19,6,13,13,3,2,12], width=3` 输出 `1`（列和 44, 24, 44，并列取较小列号）。
 
-You are given an array of numbers and a value for `n`. The number `n` splits the array into `n-sized` groups. After splitting, these groups are stacked on top of each other (see below). You have to find the **column-wise sum** and return the column number that has the **largest sum**. In case two or more columns have the same sum, return the **smallest** column number of these. Please note that the column number which should be returned is **1-indexed**.
+## 直观理解
 
-## Input & Output
+把扁平数组想象成一张纸被折成宽度为 `n` 的若干行——就像把一条纸带往右折，每次折 `n` 格折一次。折完之后，上下对齐的那些格子形成了「列」。每一列实际上对应原数组中**位置 index % n 相同**的那些元素。要求列和最大的列，就是把所有相同余数的位置上的数加在一起，再比较大小。
 
-### Input Format
+## 关键观察
 
-- The first line is the number of elements in the input array
-- The second line contains input array elements separated by spaces
-- The third line is the value of `n`, i.e., the number of elements to be grouped in each subgroup
+1. **列号由余数决定**：数组下标 `index` 的列号恰为 `index % width`，因此累加到对应列桶中即可得到真实列和。
+2. **并列取最小列号**：`list.index(max(...))` 在并列时天然返回最大值的第一次出现下标，正是题目要求的「列号最小的」。
+3. **只需一次遍历**：每个元素恰好属于一个列桶，遍历一次即可完成全部累加和查找。
 
-### Input Constraints
+## 算法步骤
 
-- `2 <= n <= 100`
-- `n` will always divide input array into equal-length groups
+1. **初始化列桶**：`sums = [0] * width`，长度为 `width` 的一维数组，存放各列当前的累计和。
+2. **遍历累加**：对 `values` 中每个元素 `value`，其列号为 `index % width`，执行 `sums[index % width] += value`。
+3. **取最大列**：调用 `sums.index(max(sums))` 找到并列时的最小下标，加 1 转为 1-indexed 列号返回。
 
-### Output Format
+## 举例走一遍
 
-- A valid column number which has the largest sum
+输入：`values=[4,14,12,7,14,16,5,13,7,16,11,19], width=4`，期望输出 `2`。
 
-## Examples
+| index | value | index % 4 | 累加到 |
+|------|------|----------|--------|
+| 0 | 4 | 0 | sums[0] = 4 |
+| 1 | 14 | 1 | sums[1] = 14 |
+| 2 | 12 | 2 | sums[2] = 12 |
+| 3 | 7 | 3 | sums[3] = 7 |
+| 4 | 14 | 0 | sums[0] = 18 |
+| 5 | 16 | 1 | sums[1] = 30 |
+| 6 | 5 | 2 | sums[2] = 17 |
+| 7 | 13 | 3 | sums[3] = 20 |
+| 8 | 7 | 0 | sums[0] = 25 |
+| 9 | 16 | 1 | sums[1] = 46 |
+| 10 | 11 | 2 | sums[2] = 28 |
+| 11 | 19 | 3 | sums[3] = 39 |
 
-### Example 1
+最终列和：`[25, 46, 28, 39]`，最大值 `46` 在列 2（1-indexed），返回 `2` ✓。
 
-#### Input
+## 复杂度推导
 
-```
-12
-4 14 12 7 14 16 5 13 7 16 11 19
-4
-```
+- **时间复杂度**：`O(len(values))`。每个元素恰好被访问一次，所有操作均为 O(1)。
+- **空间复杂度**：`O(width)`。列桶数组 `sums` 的长度固定为 `width`，与输入规模无关。
 
-#### Output
+## 替代方案与权衡
 
-```
-2
-```
+- **显式建矩阵再按列求和**：先把数组 reshape 成 `len(values)//width` 行 `width` 列的二维矩阵，再逐列求和。逻辑直观，但需要额外 `O(n)` 空间存储矩阵，且多一次完整遍历。适合希望用代码展示矩阵结构的场景。
+- **分组后再求子数组最大值**：先按 `width` 对数组切片得到各行，再 transpose 后求列和。本质上与本解法等价，但切片操作会产生中间数组，增加常数因子。
 
-#### Explanation
+## 代码与测试
 
-The array elements `4 14 12 7 14 16 5 13 7 16 11 19` are divided into subgroups of size `4` so we get
-
-```
-[[4, 14, 12,  7],
-[14, 16, 5, 13],
-[7, 16, 11, 19]]
-```
-
-When we compute the column wise sum we have
-
-```
-25, 46, 28, 39
-```
-
-the maximum value of `46` is in column 2 therefore it is returned as output
-
-### Example 2
-
-#### Input
-
-```
-9
-14 9 19 6 13 13 3 2 12
-3
-```
-
-#### Output
-
-```
-1
-```
-
-#### Explanation
-
-The array elements `14 9 19 6 13 13 3 2 12` are divided into subgroups of size `3` so we get
-
-```
-[
-  [14, 9, 19],
-  [6, 13, 13],
-  [24, 2, 12]
-]
-```
-
-When we compute the column-wise sum we get
-
-```
-44, 24, 44
-```
-
-Both column `1` and `3` have the same sum of `44`. But, as `1` is smaller, that is returned as the output.
-
-## User Task
-
-Your task is to complete the function solution() which returns the expected answer. You don't need to read the input, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-扁平数组下标对每行宽度取模即为列号，累加各列后选择第一个最大值。
-
-### 正确性说明
-
-每个元素 index 的列恰为 index mod width，因此累加数组准确等于矩阵列和。index(max) 返回最大和第一次出现的位置，满足并列取较小的一基列号。
-
-### 复杂度分析
-
-时间 O(n)，空间 O(width)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
 
-> 原题样例 2 的输入末组首项写成 3，但解释和期望 1 都使用 24；若使用 3，列和应为 23、24、44，答案会是 3。测试采用解释明确给出的 24。
+---
+
+← [上一题: 57. Rearrange Sentence](../57-rearrange-sentence/README.md) | [下一题: 59. Encoding](../59-encoding/README.md) →

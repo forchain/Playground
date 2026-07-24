@@ -1,105 +1,58 @@
 # 3. Sum of Unique Chars
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-string
+给定只含小写英文字母的字符串 `s`，计算其中所有「只出现一次」的字符的 ASCII 码值之和。
 
-ascii
+样例：`"abc"` 输出 `294`；`"abac"` 输出 `197`。
 
-## Problem Statement
+## 直观理解
 
-You are given a string `s` consisting of lowercase English letters. Your task is to calculate the sum of the ASCII values of all unique characters in the string. A unique character is one that appears exactly once in the string.
+把字符串想象成一张点名册，老师要找出「只来过一次」的同学。把这些同学的座位号（ASCII 码）全部加起来，就是答案。核心就是「先点名、再筛选、最后累加」三步走。
 
-## Input & Output
+## 关键观察
 
-### Input Format
+1. **出现次数决定去留**：每个字符只有两种命运——出现 1 次则计入和，出现多次则忽略。
+2. **一次遍历即可完成频次统计**：`collections.Counter` 扫一遍字符串，就能知道每个字符出现了多少次。
+3. **筛完即算**：拿到频次表后，只取 `count == 1` 的字符求 ASCII 码之和，结果可直接返回。
 
-- A single string `s`, containing only lowercase English letters.
+## 算法步骤
 
-### Input Constraints
+1. 用 `Counter(s)` 统计每个字符的出现次数，复杂度 `O(n)`。
+2. 遍历计数器，只对 `count == 1` 的字符执行 `ord(ch)`，累加到结果中。
+3. 返回累加值。
 
-- `1 <= len(s) <= 100`
+## 举例走一遍
 
-### Output Format
+输入：`s = "abac"`
 
-- An integer representing the sum of the ASCII values of all unique characters in the string.
+| 步骤 | 操作 | 结果 |
+|------|------|------|
+| Counter | 统计频次 | `{'a':2, 'b':1, 'c':1}` |
+| 筛选 `count == 1` | 保留 `b`, `c` | `{'b':1, 'c':1}` |
+| 累加 ASCII | `ord('b')+ord('c') = 98+99` | `197` |
 
-## Examples
+输出：`197` ✓
 
-### Example 1
+## 复杂度推导
 
-#### Input
+- `Counter(s)` 遍历字符串一次，时间 `O(n)`，空间 `O(k)`，其中 `k` 为不同字符的数量（最多 26）。
+- 第二次遍历计数器，同样线性，整体仍是 `O(n)` 时间、`O(k)` 空间。
+- 总时间 `O(n)`，总空间 `O(k)`（输入字符串本身不计入额外空间）。
 
-```
-abc
-```
+## 替代方案与权衡
 
-#### Output
+- **字典手动计数**：不用 `Counter`，自己写 `if ch not in d: d[ch]=1 else: d[ch]+=1`，逻辑相同，代码稍长。
+- **先排序再线性扫描**：将字符串排序后，相同字符相邻，只需比较邻居即可判断是否唯一。复杂度 `O(n log n)`，对本题小数据仍然可行，但不如 `Counter` 简洁直观。
 
-```
-294
-```
+## 代码与测试
 
-#### Explanation
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-The unique characters in `abc` are `a, b, c`. Their ASCII values are 97, 98, and 99, respectively. The sum is `97 + 98 + 99 = 294`.
-
-### Example 2
-
-#### Input
-
-```
-abac
-```
-
-#### Output
-
-```
-197
+```bash
+python3 -m unittest -v
 ```
 
-#### Explanation
+---
 
-The unique character in `abac` are `b` and `c`. Its ASCII value is `98` + `99`. Output is 197.
-
-### Example 3
-
-#### Input
-
-```
-xyzwx
-```
-
-#### Output
-
-```
-362
-```
-
-#### Explanation
-
-The unique characters in `xyzwx` are `y, z, w`. Their ASCII values are `121` , `122, 119`, respectively. The sum is `121 + 122 + 119 = 362`.
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-先统计频次，再累加频次恰为 1 的字符的 ASCII 值。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(k)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 2. Sum of Digits](../02-sum-of-digits/README.md) | [下一题: 4. Remove All Vowels](../04-remove-all-vowels/README.md) →

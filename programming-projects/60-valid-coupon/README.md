@@ -1,101 +1,67 @@
-# 60. Valid coupon
+# 60. Valid Coupon
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-string
+给定一个优惠券码字符串，若它满足以下全部条件则视为有效：长度为 10-12、首 3 字符互为不同的大写字母、接下来 4 字符表示 1900-2019 之间的年份、接下来 2 字符为面额集合 {10,20,50,100,200,500,1000} 中的一个、最后一个字符为单独一个大写字母。有效返回首字符，无效返回末字符。
 
-## Problem Statement
+## 直观理解
 
-A fake coupon website is operating on the internet, and a major e-commerce company must try to identify the fake coupons. Every coupon has a serial number that can be used to determine whether it is valid. The serial number also can be used to determine the discount amount of the coupon. A valid serial number will have the following characteristics:
+把券码想象成一张表格，每一栏都有固定格式要求。工作人员逐栏检查，任何一栏填错就立即拒绝——这就是短路求值（short-circuit）的含义。有效时返回表格开头的编号（首字符），无效时返回表格末尾的作废章（末字符）。
 
-1. There are 10 to 12 characters.
-2. The first 3 characters are distinct uppercase English letters.
-3. The next 4 characters represent the year the coupon was printed and will always be between 1900 and 2019 inclusive.
-4. The next characters represent the coupon discount amount and may be any one of {10, 20, 50, 100, 200, 500, 1000}.
-5. The next character should be the last character of the serial number. The serial number must end with exactly one uppercase English letter only
+## 关键观察
 
-Given a coupon code, return the **first character** of the coupon code if it is valid i.e., it satisfies all the 5 conditions mentioned above. Otherwise, return the **last character**.
+- **长度是首要过滤器**：大多数无效输入在长度检查阶段就被淘汰。
+- **五条件全部为 AND 关系**：只要有一项不满足，结果立即为无效，短路求值保证后续检查被跳过。
+- **字段切片位置固定**：券码结构固定，各字段的起止下标在代码中直接写死，无需解析。
 
-## Input & Output
+## 算法步骤
 
-### Input Format
+1. 检查 `10 <= len(code) <= 12`，不满足则直接无效。
+2. 检查 `code[:3]` 全部为大写字母且互不相同（`len(set(...)) == 3`），不满足则无效。
+3. 检查 `code[3:7]` 全部为数字且数值在 `[1900, 2019]` 范围内，不满足则无效。
+4. 检查 `code[7:-1]` 是否为已知面额之一，不满足则无效。
+5. 检查 `code[-1]` 是否为大写字母，不满足则无效。
+6. 全部通过返回 `code[0]`，否则返回 `code[-1]`。
 
-The first and only line is a string
+## 举例走一遍
 
-### Input Constraints
+输入：`AVG190420T`
 
-The coupon code has at least 1 character
+| 步骤 | 检查项 | 值 | 结果 |
+|------|--------|-----|------|
+| 长度 | 10-12 | len=10 | 通过 |
+| 前3字符 | 大写且互异 | `AVG` | 通过 |
+| 年份字段 | 1900-2019 | `1904` | 通过 |
+| 面额字段 | 在集合中 | `20` | 通过 |
+| 末字符 | 大写字母 | `T` | 通过 |
 
-### Output Format
+全部条件满足，返回首字符 `A`。
 
-Return a character in C/C++/Java and string of length 1 in JavaScript/Python
+输入：`1234XYZ`
 
-## Examples
+长度检查即失败（6 不在 10-12 范围内），直接返回末字符 `Z`。
 
-### Example 1
+## 复杂度推导
 
-#### Input
+券码最长 12 个字符，所有切片和操作均为常数级：
 
-```
-AVG190420T
-```
+- **时间**：每个条件只扫常数个字符，总体 `O(1)`。
+- **空间**：`set(code[:3])` 最多 3 个元素，其他均为常数级变量，总体 `O(1)`。
 
-#### Output
+## 替代方案与权衡
 
-```
-A
-```
+- **正则表达式**：将五条规则合并为一个 `re.fullmatch` 模式，代码更紧凑，但可读性和调试性较差。
+- **有限状态机（FSM）**：按字符类型驱动状态跳转，适合格式变体多的场景，但实现和维护成本更高。
+- **逐字符模拟**：更底层，不依赖切片，但代码冗长。上述固定切片方案在简洁性与性能之间达到最佳平衡。
 
-#### Explanation
+## 代码与测试
 
-- There are 10 characters, so it passes condition 1.
-- The first three characters `AVG` are distinct & uppercase, so it passes condition 2
-- The next four characters `1904` is between 1900 and 2019, so it passes condition 3
-- For the next two characters `20` is among the list of values, so it passes condition 4
-- The next character which is the last character is a `T`, so it passes condition 5
-
-### Example 2
-
-#### Input
-
-```
-1234XYZ
-```
-
-#### Output
-
-```
-Z
-```
-
-#### Explanation
-
-The string doesn't have 10 to 12 characters. Therefore, it is invalid and we are returning the last character `Z`.
-
-## User Task
-
-Your task is to complete the function `solution()` which takes a string `string` and returns the expected answer. You don't need to read the input as a string, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-按长度、前三位、年份、折扣字段和末位五组规则逐项验证。
-
-### 正确性说明
-
-切片边界与字段定义一致；valid 只有在五个条件全部成立时为真，因此真时返回首字符恰表示有效，否则返回末字符恰表示无效。短路求值也避免对非数字年份调用 int。
-
-### 复杂度分析
-
-串长最多 12，按约束为 O(1) 时间和空间。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 59. Encoding](../59-encoding/README.md) | [下一题: 61. Compress String](../61-compress-string/README.md) →

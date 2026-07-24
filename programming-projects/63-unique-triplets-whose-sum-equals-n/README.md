@@ -1,125 +1,93 @@
-# 63. Unique triplets whose sum equals n
+# 63. Unique Triplets Whose Sum Equals n
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-array
+给定整数数组 `array` 和目标和 `k`，统计所有**不重复三元组**（值相同则视为同一三元组，与顺序和下标无关）的数量，要求每个三元组的三个元素来自不同下标、且和等于 `k`。
 
-## Problem Statement
+样例：`[1 0 2 6 3 9], k=11` 输出 `2`（三元组 `[0,2,9]` 和 `[2,6,3]`）；`[1 2 6 3 4 5 9 10 11], k=20` 输出 `5`。
 
-Given an array of elements `array`, and an integer `k`, find out the number of unique triplets whose sum is equal to `k`. A unique triplet consists of three values from different indices, and triplets with the same values (regardless of order or indices) are considered duplicates and only counted once. Once a triplet is selected, the triplet cannot be reused. So, if you have an array `[1, 2, 3]` and the value of `k` is `6`, `[1, 2, 3]` is your only unique triplets. `[3, 2, 1]`, `[2, 1, 3]` and other triplets using the same triplet in a different order cannot be counted as unique triplets.
+## 直观理解
 
-## Input & Output
+把数组想象成一张**抽签桶**，我们要从里面抽出三张签，它们的数字之和恰好等于 `k`。关键限制是：**同一数字抽过就不能再抽**（对应下标互不相同），以及**相同数字组合只能算一次**（去重）。
 
-### Input Format
+一个直观思路是：先把签桶按数字从小到大排好序，然后固定第一张签，再用**双指针**从剩下签的两端向中间靠拢来找匹配的第二、第三张签。排序让指针的移动有方向可循——太小就往右找，太大就往左找，不会漏掉任何组合。
 
-- The first line contains an integer `size`, the number of elements in input array
-- The next line contains space-separated integers which are the elements of the array.
-- The next line contains the 'k' value i,e., the sum of triplets should equate to
+## 关键观察
 
-### Input Constraints
+1. **排序 + 双指针**：固定最小元素后，剩余两元素的和唯一确定（`k - fixed`），在有序序列中用首尾双指针可以把配对查找降到 O(n)。
+2. **去重靠集合**：以**值三元组**（而非下标三元组）存入 `set`，自动过滤相同数值组合的不同排列。
+3. **固定指针的复杂度**：外层遍历 `n` 个候选最小元素，内层双指针 O(n)，总 O(n²)。
 
-The array has at least 3 elements
+## 算法步骤
 
-### Output Format
+1. **排序**：将输入数组升序排列，得到 `ordered`。
+2. **初始化结果集**：`found = set()`，存放去重后的值三元组。
+3. **枚举最小元素**：对 `first` 从 `0` 到 `len(ordered) - 3` 遍历，将其作为三元组中的最小值。
+4. **双指针查找**：
+   - 初始化 `left = first + 1`，`right = len(ordered) - 1`。
+   - 计算 `total = ordered[first] + ordered[left] + ordered[right]`。
+   - 若 `total == target`：将 `(ordered[first], ordered[left], ordered[right])` 加入 `found`，同时左移 `left`、右移 `right`（跳过重复元素）。
+   - 若 `total < target`：说明需要更大的和，左移 `left`。
+   - 若 `total > target`：说明需要更小的和，右移 `right`。
+   - 重复直到 `left >= right`，进入下一个 `first`。
+5. 返回 `len(found)`。
 
-The output is an integer.
+## 举例走一遍
 
-## Examples
+输入：`values = [1, 0, 2, 6, 3, 9]`，`target = 11`。
 
-### Example 1
+排序后：`ordered = [0, 1, 2, 3, 6, 9]`
 
-#### Input
+**first = 0（值 0）**：left=1, right=5
 
-```
-6
-1 0 2 6 3 9
-11
-```
+| 步 | left 值 | right 值 | total | 决策 |
+|---|---------|---------|-------|------|
+| 1 | 1 | 5 | 0+1+9=10 | total<11，左移 left → left=2 |
+| 2 | 2 | 5 | 0+2+9=11 | **命中！** 记录 `(0,2,9)`，左移 left、右移 right → left=3, right=4 |
+| 3 | 3 | 4 | 0+3+6=9 | total<11，左移 left → left=4 |
+| 4 | 4 | 4 | left==right，退出 | |
 
-#### Output
+**first = 1（值 1）**：left=2, right=5
 
-```
-2
-```
+| 步 | left 值 | right 值 | total | 决策 |
+|---|---------|---------|-------|------|
+| 1 | 2 | 5 | 1+2+9=12 | total>11，右移 right → right=4 |
+| 2 | 2 | 4 | 1+2+6=9 | total<11，左移 left → left=3 |
+| 3 | 3 | 4 | 1+3+6=10 | total<11，左移 left → left=4 |
+| 4 | 4 | 4 | left==right，退出 | |
 
-#### Explanation
+**first = 2（值 2）**：left=3, right=5
 
-There are two unique triplets whose sum equals `11`, `[0, 2, 9]` and `[2, 6, 3]`
+| 步 | left 值 | right 值 | total | 决策 |
+|---|---------|---------|-------|------|
+| 1 | 3 | 5 | 2+3+9=14 | total>11，右移 right → right=4 |
+| 2 | 3 | 4 | 2+3+6=11 | **命中！** 记录 `(2,3,6)`，左移 left、右移 right → left=4, right=3 |
+| 3 | left>=right，退出 | | | |
 
-### Example 2
+结果集：`{(0,2,9), (2,3,6)}`，返回 `2`。与期望输出一致。
 
-#### Input
+## 复杂度推导
 
-```
-9
-1 2 6 3 4 5 9 10 11
-20
-```
+- **排序**：`sorted` 的时间复杂度为 `O(n log n)`，空间 `O(n)`（新数组）。
+- **双指针搜索**：外层 `first` 遍历 `n-2` 轮，每轮内层 `while left < right` 至多移动 `O(n)` 次，总体 `O(n²)` 时间、 `O(1)` 额外空间。
+- **集合去重**：最坏情况下 `O(n²)` 个不同三元组，`set` 最坏空间 `O(n²)`（输入量极大时才会触发，实际应用中远小于该上界）。
+- **总时间**：`O(n log n) + O(n²) = O(n²)`（因为 n² 主导）。
+- **总空间**：`O(n)`（排序结果 + 最坏情况下 O(n²) 的结果集，但结果集是题目要求的输出成本）。
 
-#### Output
+## 替代方案与权衡
 
-```
-5
-```
+- **哈希表暴力枚举**：枚举所有 `first < left < right` 三元组，用哈希表查 `target - total` 是否存在。时间 `O(n²)` 空间 `O(n²)`，且需要在哈希表中处理大量下标组合，去重逻辑更复杂。双指针在有序数组上更直接、无需额外空间查表。
+- **全排列 + 去重**：生成所有排列再哈希去重，时间 `O(n!)` 根本不可行。三元组问题本质是组合问题，不是排列问题，不应该枚举排列。
+- **排序 + 哈希查找**（常见变形）：固定 `first` 后，在区间 `[first+1, n-1)` 内用哈希表找 `target - ordered[first] - x`。该方案时间同样是 `O(n²)`，但空间 `O(n)` 且去重不如双指针 + set 简洁。哈希表方案在要求输出具体三元组时常用，但本题只要求计数，双指针 + set 更自然。
 
-#### Explanation
+## 代码与测试
 
-The unique triplets whose sum equals 20 are
-
-```
-[1, 9, 10], [6, 3, 11], [4, 5, 11], [6, 4, 10], [6, 5, 9]
-```
-
-### Example 3
-
-#### Input
-
-```
-6
-1 1 4 5 4 5
-10
-```
-
-#### Output
-
-```
-1
-```
-
-#### Explanation
-
-There is only 1 unique triplets whose sum equals 10
-
-```
-[1, 4, 5]
-```
-
-All other instances are duplicates of the same triplet.
-
-## User Task
-
-Your task is to complete the function `solution()` which takes in an integer `numOfElements`, an array `arr` and another integer `k and returns an integer. You don't need to read the input as a string, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-排序后固定第一个数，用双指针寻找另外两个数，并以值三元组集合消除重复。
-
-### 正确性说明
-
-排序后和偏小时左指针右移才可能增大，和偏大时右指针左移才可能减小，所以不会漏掉目标组合。每组三个不同下标由指针关系保证，集合又使相同值组合只计一次。
-
-### 复杂度分析
-
-排序 O(n log n)，双指针总时间 O(n²)，集合最坏空间 O(n²)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 62. Evaluate group of parentheses](../62-evaluate-group-of-parentheses/README.md) | [下一题: 64. Compare and merge strings](../64-compare-and-merge-strings/README.md) →

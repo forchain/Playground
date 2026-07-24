@@ -1,114 +1,62 @@
 # 14. String Rotation Check
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-string
+给定两个字符串 `s1` 和 `s2`，判断 `s2` 是否为 `s1` 的**左旋转**。
 
-rotation
+左旋转的定义：从 `s1` 开头取出若干字符追加到末尾，得到的字符串即为 `s1` 的一次左旋转。若 `s2` 是合法左旋转，返回左旋的字符数；否则返回 `-1`。
 
-## Problem Statement
+接口：`solution(s1, s2)`。
 
-Given two strings `s1` and `s2`, determine if `s2` is a **left-rotation** of `s1`.
-A **left-rotation** here means that you take some number of characters from the **beginning** of the string `s1` and append them to the end of `s1` to form `s2`.
+## 直观理解
 
-## Input & Output
+把字符串想象成一条首尾相接的环，左旋转就是在环上把指针向前拨 `k` 位。例如 `abcde` 左旋 3 位，就是把指针从索引 0 拨到索引 3，环上读出的顺序变为 `deabc`。
 
-### Input Format
+既然旋转结果必与原字符串等长，第一件事就是检查长度是否相等——不等则直接排除。
 
-- The first line contains a string `s1`.
-- The second line contains a string `s2`.
+## 关键观察
 
-### Input Constraints
+1. **长度不同则必不是旋转**：旋转不改变字符数，若 `len(s1) != len(s2)` 可直接返回 `-1`。
+2. **旋转结果由切分位置唯一确定**：对长度为 `n` 的字符串，左旋 `k` 位等价于 `s1[k:] + s1[:k]`（`0 ≤ k < n`）。
+3. **只需枚举所有可能的 `k`**：共 `n` 种可能，逐一构造并比对，找到则返回 `k`。
 
-- 1 ≤ |s1|, |s2| ≤ 100
-- Both strings consist of lowercase English letters only.
+## 算法步骤
 
-### Output Format
+1. 检查 `len(s1) != len(s2)`：若不等返回 `-1`。
+2. 令 `n = len(s1)`，依次遍历 `cut = 1, 2, ..., n`：
+   - 计算 `s1[cut:] + s1[:cut]`，即 `s1` 左旋 `cut` 位的结果。
+   - 若结果等于 `s2`，返回 `cut`。
+3. 循环结束未匹配，返回 `-1`。
 
-- Return the length of the rotation if `s2` is a **left-rotation** of `s1`.
-- If `s2` is not a rotation of `s1`, return `-1`.
+## 举例走一遍
 
-## Examples
+`s1 = "abcde"`，`s2 = "deabc"`。
 
-### Example 1
+- `cut = 1`：`"bcde" + "a" = "bcdea"` ≠ `"deabc"`
+- `cut = 2`：`"cde" + "ab" = "cdeab"` ≠ `"deabc"`
+- `cut = 3`：`"de" + "abc" = "deabc"` == `"deabc"` → 返回 `3`
 
-#### Input
+结果：`3`（`"abcde"` 左旋 3 位得到 `"deabc"`）。
 
-```
-abcde
-deabc
-```
+## 复杂度推导
 
-#### Output
+- 外层遍历 `n` 个切分位置，内层每次构造 `s1[cut:] + s1[:cut]` 需要 `O(n)` 时间（切片复制），故总时间 `O(n²)`。
+- 每次切片创建长度为 `n` 的新字符串，额外空间 `O(n)`（中途丢弃后可被 GC 回收，但算法层面占用 `O(n)`）。
 
-```
-3
-```
+## 替代方案与权衡
 
-#### Explanation
+- **字符串拼接 + contains（KMP 思想）**：将 `s1 + s1`（所有旋转结果都出现在这个拼接串中），检查 `s2` 是否为其子串，时间 `O(n)`，空间 `O(n)`。该方案更优，但需要一个额外全旋转串。
+- **环形队列模拟**：用队列模拟旋转过程，时间仍为 `O(n²)`，代码更繁琐。
+- **长度预判 + 逐一枚举**：当前方案已经是 brute-force 下最直接的做法。
 
-`s2` is a rotation of `s1` by 3 characters ("abcde" rotated by 3 becomes "deabc").
+## 代码与测试
 
-### Example 2
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-#### Input
-
-```
-hello
-lohel
-```
-
-#### Output
-
-```
-2
+```bash
+python3 -m unittest -v
 ```
 
-#### Explanation
+---
 
-`s2` is a rotation of `s1` by 2 characters ("hello" rotated by 2 becomes "lohel").
-
-### Example 3
-
-#### Input
-
-```
-abc
-cabd
-```
-
-#### Output
-
-```
--1
-```
-
-#### Explanation
-
-`s2` is not a rotation of `s1`.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-枚举切割长度 cut，比较 s1[cut:]+s1[:cut]。返回的是左移步数。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n^2)`
-- 空间复杂度：`O(n)`
-
-> 注意：原 Example 2 将 `hello -> lohel` 标成左移 2 位，实际需要左移 3 位；测试采用可复算结果。
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 13. Rearrange Alternately](../13-rearrange-alternately/README.md) | [下一题: 15. Max Sum Substring](../15-max-sum-substring/README.md) →

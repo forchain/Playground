@@ -1,105 +1,62 @@
 # 2. Sum of Digits
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-math
+给定整数 `n`（`|n| <= 10^9`），返回其十进制各位数字之和。负号的符号位忽略，仅对数字部分求和。
 
-string
+样例：`123 → 6`，`-2059 → 16`，`0 → 0`。
 
-## Problem Statement
+## 直观理解
 
-Write a function to calculate the sum of digits of an integer number `n`. For example, if the input is 123, the sum of digits is 1 + 2 + 3 = 6. The function must return the calculated sum.
+把整数想象成一张电话号码，每一位数字就是格子里住的人。要求数字之和，就相当于把所有人格子里的数字全部加总。负号只是一个「方向标记」，不属于数字本身——取绝对值就把方向去掉了，剩下的就是纯粹的数字序列。
 
-### Input & Output
+## 关键观察
 
-#### Input Format
+- `str(n)` 把每一位数字变成独立的字符，再 `int(ch)` 把字符还原为数值——这种「字符串展开」天然地把各位数字拆开了。
+- `abs(n)` 把负号剥离，保证无论是正是负，处理的都是同一串数字。
+- `sum()` 遍历一次完成累加，没有额外状态需要维护。
 
-1. A single integer `n`.
+## 算法步骤
 
-#### Input Constraints
+1. 对 `n` 取绝对值：`abs(n)`，去掉负号。
+2. 转成字符串：`str(...)`，得到每位数字的字符形式。
+3. 用生成器表达式 `int(ch) for ch in str(...)` 将每个字符转回数字。
+4. `sum(...)` 遍历生成器，累加得到总和。
+5. 返回结果。
 
-- `|n| <= 10^9`
+## 举例走一遍
 
-#### Output Format
+输入：`n = -2059`
 
-- A single integer representing the sum of the digits of the input number.
+| 步骤 | 操作 | 结果 |
+|------|------|------|
+| 1 | `abs(-2059)` | `2059` |
+| 2 | `str(2059)` | `'2059'` |
+| 3 | `int(ch) for ch in '2059'` | `[2, 0, 5, 9]` |
+| 4 | `sum([2, 0, 5, 9])` | `16` |
 
-## Examples
+输出：`16` ✓
 
-### Example 1
+## 复杂度推导
 
-#### Input
+- `str(abs(n))` 遍历 `d` 位数字（`d ≤ 10`，因为 `|n| ≤ 10^9`），时间 `O(d)`，空间 `O(d)` 存储字符串。
+- `sum(int(ch) for ch in ...)` 再次遍历 `d` 个字符，时间 `O(d)`。
+- **总时间**：`O(d)`，输入最多 10 位，故常数因子极小。
+- **总空间**：`O(d)`（字符串），不计输入时额外空间 `O(d)` 用于构建中间字符串。
 
-```
-123
-```
+## 替代方案与权衡
 
-#### Output
+- **数学取模法**：`while n: s += n % 10; n //= 10`，纯算术无需字符串转换，但对负数需额外处理符号位，代码略繁琐。
+- **递归**：每次 `n // 10` 缩小规模，逻辑数学上正确但调用栈深，对大数有风险；本题约束下够用但不如直接展开简洁。
 
-```
-6
-```
+## 代码与测试
 
-#### Explanation
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-The sum of the digits of 123 is 1 + 2 + 3 = 6.
-
-### Example 2
-
-#### Input
-
-```
--2059
-```
-
-#### Output
-
-```
-16
-```
-
-#### Explanation
-
-The sum of the digits of -2059 is 2 + 0 + 5 + 9 = 16 (ignoring the negative sign).
-
-### Example 3
-
-#### Input
-
-```
-0
+```bash
+python3 -m unittest -v
 ```
 
-#### Output
+---
 
-```
-0
-```
-
-#### Explanation
-
-The digit sum of 0 is just 0.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don’t need to read the input; just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-负号不属于数字，先取绝对值，再逐位累加十进制字符。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(d)`
-- 空间复杂度：`O(d)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 1. Largest Word Length](../01-largest-word-length/README.md) | [下一题: 3. Sum of Unique Chars](../03-sum-of-unique-chars/README.md) →

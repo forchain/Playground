@@ -1,127 +1,64 @@
 # 47. Money Bill Count
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-array
+给定金额 `amount` 和一组互不相同的币值 `coins`，求凑出 `amount` 所需的最少硬币数。每枚硬币可重复使用。
 
-math
+接口：`minimum_bill_count(amount, coins)`。
 
-## Problem Statement
+样例：`amount=101, coins=[1,10,20]` 输出 `6`（5枚20 + 1枚1）；`amount=1050, coins=[1,10,20,100]` 输出 `13`；`amount=55, coins=[1,5,10,50]` 输出 `2`（1枚50 + 1枚5）。
 
-You are given an integer `amount` and an array of distinct integers `arr` which represent different denomination of `coins`. You have to find the minimum number of different `coins` required to match the `amount`.
+## 直观理解
 
-## Input & Output
+把每种面额想象成一种工具，凑金额就像用最少的工具数量把「钱堆」搭到指定高度。动态规划从底部往上垒：先算出凑出 `0` 元需要 `0` 枚硬币，再算 `1` 元、 `2` 元……直到算出 `amount`。每一步都问自己：「用上这枚硬币，会不会比之前算出的方案少用一枚？」
 
-### Input Format
+## 关键观察
 
-- The first line is the amount
-- The second line is the number of elements in the input array. That is, the different types of `coins`
-- The third line contains the input array elements separated by spaces
+1. **无界选择**：每种硬币可用无限次，所以是「完全背包」类问题。
+2. **最优子结构**：`dp[v]` 依赖 `dp[v - coin]`，即「凑出 v 的最优方案」去掉最后一枚硬币后，必然是「凑出 v - coin 的最优方案」。
+3. **初始化哨兵**：`dp[v]` 初始化为 `amount + 1`（比任何可行解都大），表示「尚未找到方案」；`dp[0] = 0` 是唯一已知的起点。
 
-### Input Constraints
+## 算法步骤
 
-- There must be atleast 1 combination of `coins` which will match the `amount`
+1. 创建数组 `dp[0..amount]`，全部初始化为 `amount + 1`，`dp[0] = 0`。
+2. 遍历 `value` 从 `1` 到 `amount`（从小到大，因为硬币可重复使用）。
+3. 对每个 `value`，遍历所有 `coin`：
+   - 若 `coin <= value`，则 `dp[value] = min(dp[value], dp[value - coin] + 1)`。
+4. 返回 `dp[amount]`。
 
-### Output Format
+## 举例走一遍
 
-The output is an integer which satisfies the required condition.
+`amount=55, coins=[1,5,10,50]`。
 
-## Examples
+| value | 尝试的 coin | 更新结果 |
+|-------|------------|---------|
+| 1 | 1 | dp[1]=1 |
+| 5 | 1,5 | dp[5]=1（5×1） |
+| 10 | 1,5,10 | dp[10]=1（10×1） |
+| 50 | 1,5,10,50 | dp[50]=1（50×1） |
+| 55 | 1,5,10,50 | dp[55]=min(dp[54]+1, dp[50]+1, ...) = min(54+1, 1+1, ...) = 2（50+5） |
 
-### Example 1
+返回 `2` ✓。
 
-#### Input
+## 复杂度推导
 
-```
-101
-3
-1 10 20
-```
+- 外层循环遍历 `value = 1..amount`，共 `O(amount)` 步。
+- 内层对每个 `value` 遍历所有 `coin`，共 `O(len(coins))` 步。
+- 总时间 `O(amount · len(coins))`，总空间 `O(amount)`（dp 数组）。
 
-#### Output
+## 替代方案与权衡
 
-```
-6
-```
+- **贪心（先花大面额）**：若硬币面额满足某种规范（如标准人民币），贪心确实最优；但题目未保证面额满足此性质，通用性不如 DP。
+- **DFS / BFS 暴力搜索**：状态数指数爆炸，只适合极小 `amount`；无法应对实际规模。
 
-#### Explanation
+## 代码与测试
 
-To get to `101`, we can have `5` coins that have a denomination of `20` and `1` coin that has a denomination of `1`. . That is, `(20 * 5) + (1 * 1) = 101`. So, with `6` coins, we can get to the amount of `101`.
-
-We can also get to `101` with `10` coins of denomination `10` and `1` coin of denomination `1`. `(10 * 10) + (1 * 1) = 101`. But, this will need `11` coins in total.
-
-So, the answer is `6` because we are looking for the **minimum** number of coins.
-
-### Example 2
-
-#### Input
-
-```
-1050
-4
-1 10 20 100
-```
-
-#### Output
-
-```
-13
-```
-
-#### Explanation
-
-```
-1050 = (10 * 100) + (2 * 20) + (1 * 10)
-Number of coins = 10 + 2 + 1 = 13
-```
-
-### Example 3
-
-#### Input
-
-```
-55
-4
-1 5 10 50
-```
-
-#### Output
-
-```
-2
-```
-
-#### Explanation
-
-```
-55 = (1 * 50) + (1 * 5)
-Number of coins = 1 + 1 = 2
-```
-
-## User Task
-
-Your task is to complete the function `minimumCoins()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-以金额为状态做完全背包动态规划，而不是假设面额满足贪心性质。
-
-### 正确性说明
-
-凑出 value 的任一方案都有最后一枚 coin，去掉它后是 value-coin 的方案；取所有可用最后硬币对应最优子问题的最小值，依据归纳法得到 dp[value] 最优。
-
-### 复杂度分析
-
-设金额 A、面额数 m，时间 O(A m)，空间 O(A)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，测试用例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 46. Smallest Subarray](../46-smallest-subarray/README.md) | [下一题: 48. Subarray's Sum Equal To Value](../48-subarray-s-sum-equal-to-value/README.md) →

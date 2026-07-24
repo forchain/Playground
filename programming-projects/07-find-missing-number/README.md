@@ -1,93 +1,53 @@
 # 7. Find Missing Number
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-array
+给定大小为 `n` 的数组，元素取自 `1` 到 `n+1` 的连续整数序列，恰好缺少一个数。找出缺失的那个数。接口 `solution(n, arr)`。
 
-math
+样例：`[1,2,4,5]`（`n=4`）输出 `3`；`[2,3,1,5,6]`（`n=5`）输出 `4`。
 
-searching
+## 直观理解
 
-## Problem Statement
+想象有一叠编号连续的扑克牌（1, 2, 3, ..., n+1），其中一张被抽走了。剩下 `n` 张牌的顺序可能被打乱，但我们知道**完整牌组的总点数是一个确定值**——因为它是一个等差数列。所以，只要把「完整的总点数」减去「手里这 n 张牌的实际点数」，差就是被抽走的那张牌的编号。
 
-You are given an array of size `n` containing integers from `1` to `n+1` inclusive, with exactly one number missing. Your task is to find the missing number.
+## 关键观察
 
-## Input & Output
+1. **完整序列的总和是确定的**：`1 + 2 + ... + (n+1) = (n+1)(n+2)/2`，与数组内容无关。
+2. **缺失的数 = 完整总和 - 实际总和**：因为只有一张牌不在手里，其他 `n` 张都在，这个差恰好就是缺失的那张。
+3. **O(1) 额外空间即可**：只需要维护一个累加和，不需要额外的数组或哈希集合。
 
-### Input Format
+## 算法步骤
 
-- The first line contains an integer `n`, the size of the array.
-- The second line contains `n` integers, the elements of the array.
+1. **计算完整序列的总和**：`expected = (n + 1) * (n + 2) // 2`。
+2. **遍历数组累加实际值**：`actual = sum(arr)`。
+3. **返回差值**：`return expected - actual`。
 
-### Input Constraints
+## 举例走一遍
 
-- `1 <= n <= 100`
-- The array contains distinct integers from `1` to `n+1` with one number missing.
+输入：`n=4, arr=[1, 2, 4, 5]`。
 
-### Output Format
+**Step 1**：完整序列是 `1,2,3,4,5`，总和 `expected = 5*6/2 = 15`。
+**Step 2**：实际总和 `actual = 1+2+4+5 = 12`。
+**Step 3**：`15 - 12 = 3`，缺失的数是 `3` ✓。
 
-- Return the missing number as an integer.
+## 复杂度推导
 
-## Examples
+- **时间复杂度**：`O(n)`，只需遍历数组一次求和。
+- **空间复杂度**：`O(1)`，只用了几个整数变量，与输入规模无关。
 
-### Example 1
+## 替代方案与权衡
 
-#### Input
+- **排序 + 扫描**：先排序 `O(n log n)`，再逐个比对找到断号。适合需要额外信息（如查找多个缺失值）的场景，但本题单缺失数用求和公式 `O(n)` 更简洁。
+- **位运算（XOR）**：所有数异或 `1..n+1` 再异或数组，最终结果也是缺失数。无需考虑溢出，但逻辑不如求和直观。
 
-```
-4
-1 2 4 5
-```
+## 代码与测试
 
-#### Output
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-```
-3
-```
-
-#### Explanation
-
-The array contains numbers from `1` to `5` with `3` missing.
-
-### Example 2
-
-#### Input
-
-```
-5
-2 3 1 5 6
+```bash
+python3 -m unittest -v
 ```
 
-#### Output
+---
 
-```
-4
-```
-
-#### Explanation
-
-The array contains numbers from `1` to `6` with `4` missing.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-完整序列 1..n+1 的等差数列和减去实际数组和，就是唯一缺失值。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(1)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 6. Second Largest Element](../06-second-largest-element/README.md) | [下一题: 8. Kth Largest Element](../08-kth-largest-element/README.md) →
