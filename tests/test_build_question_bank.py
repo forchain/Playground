@@ -43,6 +43,8 @@ class BuildQuestionBankTests(unittest.TestCase):
         self.assertIn("Scan the list", records[1]["explanationMarkdown"])
         self.assertNotIn("See `solution.py`", records[1]["explanationMarkdown"])
         self.assertIn("See `solution.py`", records[1]["notesMarkdown"])
+        self.assertNotIn("下一题", records[1]["notesMarkdown"])
+        self.assertNotIn("---", records[1]["notesMarkdown"])
         self.assertEqual(records[1]["prevId"], None)
         self.assertEqual(records[1]["nextId"], "programming-02")
         self.assertIn("数组", records[1]["topics"])

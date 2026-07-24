@@ -69,6 +69,16 @@ def join_sections(markdown: str, start_name: str, end_name: str) -> str:
     return markdown[start.end() : start.end() + end.start() if end else len(markdown)].strip()
 
 
+def strip_trailing_nav(markdown: str) -> str:
+    """Remove the horizontal-rule + prev/next nav line at the end of a README section."""
+    return re.sub(
+        r"\n*---\s*\n\s*(?:←\s*\[上一题[^\]]*\]\([^)]*\)\s*)?(?:\|\s*)?(?:\[下一题[^\]]*\]\([^)]*\)\s*→)?\s*\n*\Z",
+        "",
+        markdown,
+        flags=re.MULTILINE,
+    ).strip()
+
+
 def parse_metadata(readme: str, fallback_number: int, fallback_slug: str) -> tuple[int, str, str, str]:
     title_match = TITLE_RE.search(readme)
     if title_match:
@@ -131,12 +141,12 @@ def project_record(project: Path, domain: str, solution_name: str, root: Path) -
     if domain == "sql":
         prompt = between_sections(readme, "题目", "解析")
         explanation = between_sections(readme, "解析", "SQL 答案")
-        notes = between_sections(readme, "运行测试")
+        notes = strip_trailing_nav(between_sections(readme, "运行测试"))
         prev_id = next_id = None
     else:
         prompt = section(readme, "题目")
         explanation = join_sections(readme, "直观理解", "代码与测试")
-        notes = section(readme, "代码与测试")
+        notes = strip_trailing_nav(section(readme, "代码与测试"))
         prev_num, next_num = parse_nav(readme)
         prev_id = f"programming-{prev_num:02d}" if prev_num else None
         next_id = f"programming-{next_num:02d}" if next_num else None
