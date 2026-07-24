@@ -1,87 +1,68 @@
 # 1. Largest Word Length
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-string
+给定一个字符串 `S`，返回其中最长单词的长度（单词：被空格分隔的连续非空格字符序列）。
 
-## Problem Statement
+- 输入：单行字符串 `S`，可含大小写字母、数字和空格
+- 约束：`1 <= |S| <= 1000`，无首尾空格，单词间以一个或多个空格分隔
+- 输出：最长单词的字符数（整数）
 
-Given a string S, your task is to find the length of the largest word (a sequence of non-space characters separated by spaces) in the string.
+样例：
+- `"The quick brown fox"` → `5`（`quick`）
+- `"A journey of a thousand miles begins with a single step"` → `8`（`thousand`）
 
-## Input & Output
+## 直观理解
 
-### Input Format
+把字符串想象成一条绳子，空格是打结的位置，每段结与结之间的绳子就是一个单词。我们要做的，是在这一整条绳子上找到最长的那节——只要把绳子按空格切成段，再量出每段的长度，取最大即可。
 
-A single string S, which may contain both uppercase and lowercase English alphabets, digits, and spaces.
+## 关键观察
 
-### Input Constraints
+1. **`split()` 天然做这件事**：Python 的 `str.split()` 默认以任意空白字符为分隔符，连续空格自动合并，正好把字符串切成「单词序列」。
+2. **长度在切完之后才需要**：先切后量，两步走——切分和长度计算是独立的。
+3. **空串安全处理**：当 `s` 为空时（题目约束保证 `|S|>=1`，但防御性编程可保留），`split()` 返回空列表，`max(default=0)` 保证返回 `0` 而非报错。
 
-1 <= |S| <= 1000 (where |S| represents the length of the string).
+## 算法步骤
 
-Words are separated by one or more spaces, and the string will not contain leading or trailing spaces.
+1. 调用 `s.split()`，得到所有单词组成的列表。
+2. 用生成器表达式 `len(word) for word in words` 取出每个单词的长度。
+3. `max(..., default=0)` 选出最大长度；`default=0` 保证空输入时返回 `0`。
+4. 返回该整数。
 
-### Output Format
+## 举例走一遍
 
-An integer representing the length of the largest word in the string.
+输入：`s = "The quick brown fox"`
 
-## Examples
+| 步骤 | 操作 | 中间结果 |
+|------|------|---------|
+| 1 | `s.split()` | `['The', 'quick', 'brown', 'fox']` |
+| 2 | `len(word) for word in words` | `[3, 5, 5, 3]` |
+| 3 | `max([3, 5, 5, 3], default=0)` | `5` |
+| 4 | return | `5` |
 
-### Example 1
+输出：`5` ✓
 
-#### Input
+## 复杂度推导
 
+- **`split()` 扫描整串**：遍历 `s` 的每个字符一次，时间 `O(n)`，产生最多 `n` 个字符的中间存储（各单词的引用），空间 `O(n)`。
+- **`max` 遍历单词列表**：单词数量 ≤ `n`，每次取长度是 `O(1)`，总时间 `O(n)`。
+- **总时间**：`O(n)`（两遍线性扫描，可忽略常数）。
+- **总空间**：`O(n)` 用于存储切分后的单词列表（Python 内部优化会将短单词驻留，故额外空间常量级；但最坏情况如全空格分隔时列表长度接近 `n/2`，仍是 `O(n)`）。
+
+## 替代方案与权衡
+
+- **手动双指针扫描**：自己维护 `cur_len`，遇到空格时重置，同时更新 `max_len`。逻辑略繁琐且易出错；`split()` 已将这一步封装为 C 级别高效实现，代码更简洁。
+- **正则 `re.findall(r'\S+', s)`**：功能与 `split()` 等价，但需 `import re`，多一个依赖。对于本题简单场景，开箱即用的 `split()` 更轻量。
+- **逐字符计数（不使用 split）**：手动遍历字符串，维护当前词长度和最大长度。逻辑更底层，但可读性不如直接切分；在输入规模极小时两种方法性能无差异。
+
+## 代码与测试
+
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
+
+```bash
+python3 -m unittest -v
 ```
-The quick brown fox
-```
 
-#### Output
+---
 
-```
-5
-```
-
-#### Explanation
-
-The largest word in the input is "quick," which has a length of 5.
-
-### Example 2
-
-#### Input
-
-```
-A journey of a thousand miles begins with a single step
-```
-
-#### Output
-
-```
-8
-```
-
-#### Explanation
-
-The largest word in the input is "thousand," which has a length of 8.
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-按空白切分所有单词，并在一次扫描中保留最大长度。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(n)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+[下一题: 2. Sum of Digits](../02-sum-of-digits/README.md) →
