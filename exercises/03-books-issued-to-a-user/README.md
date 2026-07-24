@@ -4,43 +4,80 @@
 
 ## 题目
 
-## Database Schema
+数据库包含三张表：`users`、`books`、`books_issued`。
 
-You have a database with tables
+`users` 表：
+- `user_id`：整数，主键
+- `name`：文本
+- `email`：文本
+- `phone_number`：整数
 
-- `users`
-- `books`
-- `books_issued`
+`books` 表：
+- `book_id`：整数，主键
+- `book_name`：文本
 
-The `users` table has the following columns:
+`books_issued` 表：
+- `issue_id`：整数，主键
+- `book_id`：整数，外键，关联 `books.book_id`
+- `user_id`：整数，外键，关联 `users.user_id`
+- `return_status`：文本
+- `date_of_issue`：日期
 
-- integer column `user_id` (primary key)
-- text column `name`
-- text column `email`
-- integer column `phone_number`
+任务：返回用户 `Willian Mathew` 已借阅书籍的数量。
 
-The `books` table has the following columns:
+## 直观理解
 
-- integer column `book_id` (primary key)
-- text column `book_name`
+想象借阅记录是一本流水账，每条记录写着“谁在什么时候借了哪本书”。我们不用关心书名，只需要翻到所有姓名是 `Willian Mathew` 的记录，数一下有多少条即可。
 
-The `books_issued` table has the following columns:
+## 关键观察
 
-- integer column `issue_id` (primary key)
-- integer column `book_id` references the `book_id` column of the `books` table (foreign key)
-- integer column `user_id` references the `user_id` column of the `users` table (foreign key)
-- text column `return_status`
-- date column `date_of_issue`
+- `COUNT(*)` 会自动统计匹配行数；如果没有匹配记录，返回 `0` 而不是空结果。
+- 连接 `users` 表是为了把 `user_id` 翻译成姓名 `Willian Mathew`。
+- 虽然 `books` 表存在，但题目只问数量，因此不需要连接它。
 
-## User Task
+## 查询步骤
 
-Your task is to return the count of number of the books issued to user `Willian Mathew`
+1. 从 `books_issued` 出发，按 `user_id` 连接 `users` 表。
+2. 过滤 `name = 'Willian Mathew'` 的记录。
+3. 对结果行数计数并返回。
 
-## 解析
+## 举例走一遍
 
-先按用户名连接到借阅记录，再对记录计数；COUNT(*) 在无匹配时返回 0。
+以样例 2 为例：
 
-原文中的标题层级、围栏标记、表格对齐和输出末尾空格已规范化。
+`users`（节选）：
+
+| user_id | name |
+|---|---|
+| 2 | Willian Mathew |
+
+`books_issued`：
+
+| issue_id | book_id | user_id | return_status | date_of_issue |
+|---|---|---|---|---|
+| 1 | 1 | 2 | Yes | 2017-04-15 |
+| 2 | 1 | 2 | No | 2019-07-19 |
+| 3 | 2 | 2 | No | 2022-11-23 |
+| 4 | 3 | 3 | Yes | 2022-04-15 |
+| 5 | 1 | 2 | Yes | 2022-02-18 |
+
+步骤：
+
+1. 连接后得到 5 行。
+2. 过滤 `name = 'Willian Mathew'` 后剩 4 行（`user_id=2` 的记录）。
+3. `COUNT(*)` 返回 `4`。
+
+## 复杂度推导
+
+- 设 `books_issued` 有 `I` 行，`users` 有 `U` 行。
+- 连接成本约为 `O(I log U)`（走 `users.user_id` 主键索引）或 `O(I·U)`（嵌套循环）。
+- 过滤和计数都是结果集上的线性扫描，时间 `O(I)`。
+- 空间主要是结果集，为 `O(I)`。
+
+## 替代方案与权衡
+
+- 先 `SELECT user_id FROM users WHERE name = 'Willian Mathew'` 再子查询统计：可读性分两步，但会执行两次扫描，不如一次连接直观。
+- 连接 `books` 表再计数：会引入不需要的书名信息，增加连接成本，对结果无影响。
 
 ## SQL 答案
 
@@ -53,7 +90,11 @@ WHERE u.name = 'Willian Mathew';
 ## 运行测试
 
 ```bash
-python3 -m unittest -v test_solution.py
+python3 -m unittest -v
 ```
 
-`database.sqlite3` 使用样例 1 初始化；测试文件会为每个样例创建独立的内存数据库。
+`test_solution.py` 会为每个样例创建独立的内存数据库并执行 `solution.sql` 中的语句。
+
+---
+
+← [上一题: 02. Books Which Start With L](../02-books-which-start-with-l/README.md) | [下一题: 04. Account Holders With Credit Transactions](../04-account-holders-with-credit-transactions/README.md) →

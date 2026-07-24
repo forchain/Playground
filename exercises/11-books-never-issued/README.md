@@ -4,45 +4,74 @@
 
 ## 题目
 
-## Database Schema
+数据库包含三张表：
 
-You have a database with tables
+- `users`（用户表）
+  - `user_id`：整数，主键
+  - `name`：文本，用户名
+  - `email`：文本，邮箱
+  - `phone_number`：整数，电话号码
+- `books`（书籍表）
+  - `book_id`：整数，主键
+  - `book_name`：文本，书名
+- `books_issued`（借阅记录表）
+  - `issue_id`：整数，主键
+  - `book_id`：整数，外键，关联 `books.book_id`
+  - `user_id`：整数，外键，关联 `users.user_id`
+  - `return_status`：文本，归还状态
+  - `date_of_return`：日期，归还日期
 
-- `users`
-- `books`
-- `books_issued`
+请返回从未被借出过（在 `books_issued` 中没有出现）的书名，按 `book_id` 升序排列。
 
-The `users` table has the following columns:
+## 直观理解
 
-- integer column `user_id` (primary key)
-- text column `name`
-- text column `email`
-- integer column `phone_number`
+把 `books` 看作图书馆全部藏书，`books_issued` 是借出记录。要找“从未借出”的书，就是从全部藏书里去掉有借出记录的书。`LEFT JOIN` 让无匹配的书籍以 `NULL` 形式保留下来，再用 `IS NULL` 挑选即可。
 
-The `books` table has the following columns:
+## 关键观察
 
-- integer column `book_id` (primary key)
-- text column `book_name`
+1. 必须用 `LEFT JOIN` 而不是 `INNER JOIN`，否则没有借阅记录的书会在连接时丢失。
+2. 判断“无匹配” safest 的列是 `books_issued.book_id`，因为它是连接条件中的列且不可为空。
+3. 排序用 `books.book_id`，保持与输入顺序一致。
 
-The `books_issued` table has the following columns:
+## 查询步骤
 
-- integer column `issue_id` (primary key)
-- integer column `book_id` references the `book_id` column of the `books` table (foreign key)
-- integer column `user_id` references the `user_id` column of the `users` table (foreign key)
-- text column `return_status`
-- date column `date_of_issue`
+1. 以 `books` 为左表做 `LEFT JOIN books_issued`。
+2. `WHERE bi.book_id IS NULL` 筛选无借阅记录的书籍。
+3. `SELECT b.book_name` 并 `ORDER BY b.book_id`。
 
-## User Task
+## 举例走一遍
 
-Your task is to return the names of books which were never issued, ordered by `book_id` .
+样例 1：
 
-## 解析
+| book_id | book_name |
+|---------|-----------|
+| 1 | The Power of Now |
+| 2 | Lean In |
+| 3 | The Electronic Swagman |
+| 4 | Life Lessons |
 
-LEFT JOIN 后保留没有任何借阅匹配的书籍，可准确表达“从未借出”。
+`books_issued` 中出现了 book_id 1、2、3，未出现 4。
 
-原文中的标题层级、围栏标记、表格对齐和输出末尾空格已规范化。
+LEFT JOIN 后：
 
-**勘误：**样例 2 实际从未借出的书是 ID 4 和 5；原文的空结果及“全部借出”说明与数据矛盾，已修正。
+| b.book_id | b.book_name | bi.book_id |
+|-----------|-------------|------------|
+| 1 | The Power of Now | 1 |
+| 2 | Lean In | 2 |
+| 3 | The Electronic Swagman | 3 |
+| 4 | Life Lessons | NULL |
+
+过滤 `bi.book_id IS NULL`，得到 `Life Lessons`。
+
+## 复杂度推导
+
+- 时间复杂度：与 10 类似，`LEFT JOIN` 的代价在 `book_id` 有索引时为 `O(B + I)`，否则嵌套循环 `O(B × I)`。排序 `O(B log B)`。
+- 空间复杂度：`O(B)`。
+
+## 替代方案与权衡
+
+- `NOT EXISTS (SELECT 1 FROM books_issued WHERE book_id = b.book_id)`：语义等价，通常被优化成 anti-join，可读性也不错。
+- `book_id NOT IN (...)`：在子查询结果含 `NULL` 时有陷阱，不推荐。
 
 ## SQL 答案
 
@@ -58,3 +87,7 @@ python3 -m unittest -v test_solution.py
 ```
 
 `database.sqlite3` 使用样例 1 初始化；测试文件会为每个样例创建独立的内存数据库。
+
+---
+
+← [上一题: 10. Books Issued With User Details](../10-books-issued-with-user-details/README.md) | [下一题: 12. Maximum Orders](../12-maximum-orders/README.md) →
