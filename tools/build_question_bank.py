@@ -139,10 +139,12 @@ def project_record(project: Path, domain: str, solution_name: str, root: Path) -
     readme = readme_path.read_text(encoding="utf-8")
     number, title, difficulty, duration = parse_metadata(readme, int(match.group("number")), match.group("slug"))
     if domain == "sql":
-        prompt = between_sections(readme, "题目", "解析")
-        explanation = between_sections(readme, "解析", "SQL 答案")
+        prompt = between_sections(readme, "题目", "直观理解") or between_sections(readme, "题目", "解析")
+        explanation = between_sections(readme, "直观理解", "SQL 答案") or between_sections(readme, "解析", "SQL 答案")
         notes = strip_trailing_nav(between_sections(readme, "运行测试"))
-        prev_id = next_id = None
+        prev_num, next_num = parse_nav(readme)
+        prev_id = f"sql-{prev_num:02d}" if prev_num else None
+        next_id = f"sql-{next_num:02d}" if next_num else None
     else:
         prompt = section(readme, "题目")
         explanation = join_sections(readme, "直观理解", "代码与测试")
