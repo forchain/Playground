@@ -1,107 +1,69 @@
 # 44. Toffees in a Packet
 
-> 难度与建议用时：Hard-1 40 mins
+## 题目
 
-array
+给定 `n` 包糖果的数组 `arr`（每包糖果数均为正整数），以及 `x` 名学生。要求为每名学生恰好分配一包糖果，使得「拿到糖果最多的学生」与「拿到糖果最少的学生」之差最小。返回这个最小差值。
 
-sliding window
+`n >= x > 1`，接口 `solution(n, x, arr)`。
 
-greedy
+样例：`[7,3,2,4,9,12,56], x=3` 输出 `2`；`[6,8,11,21,90,49], x=4` 输出 `15`。
 
-## Problem Statement
+## 直观理解
 
-You are given an array `arr` of positive integers of size `n`. Each value in the array represents the number of toffees in a packet. Each packet can have any number of toffees. For example, if `arr = [2, 3]`, this means that the first packet has 2 toffees and the second has 3 toffees.
-There are `x` students. The task is to distribute toffee packets among `x` students such that:
+把糖果包想象成排好序的档位，学生依次从中选连续的一段。排序之后，最优解里每名学生拿到的糖果数必然是**相邻的几个档位**——因为如果某名学生跳过了中间一个档位，用那个被跳过的档位替换端点，只会让最大和最小值靠得更拢，差值不会变大。因此最优分配对应排序数组中长度为 `x` 的连续子数组，首尾差即答案。
 
-- Each students gets exactly one packet
-- The difference between the maximum number of toffees given to a student and the minimum number of toffees given to a student is minimum
+## 关键观察
 
-## Input & Output
+1. **排序后连续窗口即为候选**：任意最优解中的最大值和最小值之间若跳过了排序后的元素，用被跳过的元素替换区间外的端点只会缩小或不改变极差，所以最优解必是某段连续窗口。
+2. **只需枚举所有窗口**：窗口左端为 `i`，右端为 `i+x-1`，差值为 `arr[i+x-1] - arr[i]`，取所有窗口的最小值即全局最优。
+3. **窗口数为 `n - x + 1`**：线性扫描即可，无需嵌套循环。
 
-### Input Format
+## 算法步骤
 
-- The first line is an integer `n`, which represents the number of chocolate packets
-- The next line is an integer `x`, which represents the number of students
-- The next line contains `n` space-separated integer values that represent the number of toffees in each packet
+1. 将 `arr` 升序排序，记为 `ordered`。
+2. 初始化 `ans = +∞`。
+3. 对 `i` 从 `0` 到 `n - x`（共 `n - x + 1` 个窗口）：
+   - 计算 `diff = ordered[i + x - 1] - ordered[i]`
+   - 更新 `ans = min(ans, diff)`
+4. 返回 `ans`。
 
-### Input Constraints
+## 举例走一遍
 
+输入：`arr=[7,3,2,4,9,12,56], x=3`。
+
+**Step 1**：排序得 `ordered = [2,3,4,7,9,12,56]`。
+
+**Step 3**：枚举所有长度为 3 的窗口：
+
+| 窗口 | 差值 |
+|------|------|
+| `[2,3,4]` | 4-2 = 2 |
+| `[3,4,7]` | 7-3 = 4 |
+| `[4,7,9]` | 9-4 = 5 |
+| `[7,9,12]` | 12-7 = 5 |
+| `[9,12,56]` | 56-9 = 47 |
+
+最小差值为 `2`，返回 `2` ✓。
+
+## 复杂度推导
+
+- **排序**：`O(n log n)`，这是瓶颈。
+- **线性扫描**：遍历 `n - x + 1` 个窗口，`O(n)` 时间、`O(1)` 额外空间。
+- **总时间**：`O(n log n)`；**总空间**：`O(n)`（排序输出），不计输入则 `O(1)` 额外空间。
+
+## 替代方案与权衡
+
+- **暴力枚举（不排序）**：对每种「选 x 包」的组合枚举，时间 `O(C(n,x)·x)`，在 `x` 接近 `n/2` 时迅速爆炸，完全不实用。
+- **滑动窗口变种（维护最值结构）**：若题目演化为「动态插入删除包」，可结合有序集合做到 `O(log n)` 更新，但实现复杂度高；对于静态数组排序扫描已是最优。
+
+## 代码与测试
+
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
+
+```bash
+cd programming-projects/44-toffees-in-a-packet && python3 -m unittest -v
 ```
-n >= x > 1
-```
-
-### Output Format
-
-An integer representing the difference between the maximum and minimum.
-
-## Examples
-
-### Example 1
-
-#### Input
-
-```
-7
-3
-7 3 2 4 9 12 56
-```
-
-#### Output
-
-```
-2
-```
-
-#### Explanation
-
-Imagine Student 1 got the 2nd packet, Student 2 got the 3rd packet and Student 3 got the 4th packet. So, the three students get 3, 2 and 4 toffees respectively.
-The difference between the maximum (4) and minimum (2) number of toffees is 2. For no other distribution will this difference be smaller.
-
-### Example 2
-
-#### Input
-
-```
-6
-4
-6 8 11 21 90 49
-```
-
-#### Output
-
-```
-15
-```
-
-#### Explanation
-
-We have 4 students. Let's say Student 1 got the 1st packet, Student 2 got the 2nd packet, Student 3 got the 3rd packet and Student 4 got the 4th packet. So, the four students get 6, 8, 11 and 21 toffees respectively.
-The difference between the maximum (21) and minimum (6) number of toffees is 15. For no other distribution will this difference be smaller.
-
-## User Task
-
-Your task is to complete the function `solution` which takes in two integers `n` and `x`, and the array `arr` as parameters and returns an integer. You don't need to read the input as a string. Just write code within the function block directly.
 
 ---
 
-## Python 解法
-
-### 解题思路
-
-排序后枚举包含 x 个包的连续窗口，取窗口首尾差的最小值。
-
-### 正确性说明
-
-任意选择的最小值和最大值之间若跳过了排序序列中的元素，用被跳过元素替换区间外元素不会扩大极差；因此某个最优解可表示为连续窗口。枚举所有窗口即不会遗漏最优解。
-
-### 复杂度分析
-
-排序为 O(n log n)，扫描为 O(n)，额外空间 O(n)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
-
-```bash
-python3 -m unittest -v
-```
+← [上一题: 43. Longest Substring Without Repeating Characters](../43-longest-substring-without-repeating-characters/README.md) | [下一题: 45. Balanced Word](../45-balanced-word/README.md) →

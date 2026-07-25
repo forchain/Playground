@@ -1,110 +1,68 @@
 # 12. Find Majority Element
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-array
+给定整数数组，找出出现次数超过 ⌊n/2⌋ 的众数元素。若不存在返回 -1。接口 `solution(n, arr)`。
 
-searching
+样例：`[3,3,4,2,3]` 输出 `3`；`[1,2,3,4]` 输出 `-1`。
 
-## Problem Statement
+## 直观理解
 
-Given an array of integers, find the majority element. A majority element is an element that appears more than ⌊n/2⌋ times in the array, where n is the size of the array. If no such element exists, return -1.
+想象投票站点票：遇到反对票就抵消一票赞成票。每次「反对票」与「支持当前候选人的票」配对消失——这就是 Boyer-Moore 投票的核心。如果某个人真的超过半数，剩到最后的一定是他。
 
-## Input & Output
+但关键在于：**配对消除后剩下的人不一定是赢家**（比如 `[1,2,3]` 剩下 3 但没人超过半数），所以最后必须再数一遍确认。
 
-### Input Format
+## 关键观察
 
-- The first line contains an integer n, the size of the array.
-- The second line contains n integers, the elements of the array.
+1. **配对抵消的保真性**：若 majority 出现 > n/2 次，每次将它与一个非 majority 抵消，剩余数仍 > 0。因此真正的 majority 绝不会被全部抵消掉。
+2. **candidate 的传递性**：balance 归零意味着「前面的票全部抵消」，之后的任何元素都可能成为新 candidate——这和「重新开始计票」等价。
+3. **两遍必要性**：第一遍得到的只是候选，需要第二遍确认频次真的超过 n/2。
 
-### Input Constraints
+## 算法步骤
 
-- 1 ≤ n ≤ 100
-- -10^9 ≤ array[i] ≤ 10^9
+1. 初始化 `candidate = None, balance = 0`。
+2. 遍历数组：
+   - 若 `balance == 0`，将当前元素设为新 `candidate`。
+   - `balance += 1`（同 candidate）或 `-1`（不同 candidate）。
+3. 第一遍结束，candidate 即为唯一可能的 majority。
+4. 第二遍：统计 candidate 实际出现次数，若 `count > n // 2` 返回 candidate，否则返回 -1。
 
-### Output Format
+## 举例走一遍
 
-- Return the majority element if it exists, otherwise return -1.
+输入：`[3, 3, 4, 2, 3]`，期望输出 `3`。
 
-## Examples
+| 步骤 | 当前值 | balance | candidate |
+|------|--------|---------|-----------|
+| 1 | 3 | 1 | 3 |
+| 2 | 3 | 2 | 3 |
+| 3 | 4 | 1 | 3 |
+| 4 | 2 | 0 | 2（重新计票）|
+| 5 | 3 | 1 | 3 |
 
-### Example 1
+第一遍后 candidate = 3。第二遍统计：3 出现 3 次，`3 > 5//2 = 2`，确认通过。返回 3 ✓。
 
-#### Input
+再看 `[1, 2, 3]`：第一遍后 candidate = 3，但 3 只出现 1 次，`1 > 3//2 = 1` 为假，返回 -1 ✓。
 
-```
-5
-3 3 4 2 3
-```
+## 复杂度推导
 
-#### Output
+- **第一遍扫描**：遍历 n 个元素，`O(n)` 时间。
+- **第二遍确认**：`arr.count(candidate)` 再扫一遍，`O(n)` 时间。
+- **总时间**：`O(n)`（两遍扫完，与单遍同阶）。
+- **总空间**：`O(1)`（只用了两个标量）。注意 `count()` 本身不占额外空间，因为 Python 的 `count` 是 str/list 内建方法，复杂度由解释器决定，通常也是 O(n) 但不计入额外空间。
 
-```
-3
-```
+## 替代方案与权衡
 
-#### Explanation
+- **哈希表计数**：遍历一次建立 `Counter`，直接判断最大频次是否 > n/2。实现简单，但需 `O(n)` 额外空间，且只适合「找 > n/k 的元素」类推广，对本题 overkill。
+- **排序取中位数**：数组排序后，若 majority 存在，必在位置 `n//2`（下标从 0 开始）。但排序本身 `O(n log n)`，且要额外验证，仍需两遍。不如 Boyer-Moore 直接。
 
-The element `3` appears 3 times, which is more than ⌊5/2⌋ = 2.
+## 代码与测试
 
-### Example 2
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-#### Input
-
-```
-4
-1 2 3 4
-```
-
-#### Output
-
-```
--1
-```
-
-#### Explanation
-
-No element appears more than ⌊4/2⌋ = 2 times.
-
-### Example 3
-
-#### Input
-
-```
-6
-2 2 1 1 1 2
+```bash
+python3 -m unittest -v
 ```
 
-#### Output
+---
 
-```
--1
-```
-
-#### Explanation
-
-No element appears more than ⌊6/2⌋ = 3 times.
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-Boyer-Moore 抵消不同元素后得到唯一可能候选，再统计一次确认其频次严格超过 n/2。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(1)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 11. Count Distinct Substrings](../11-count-distinct-substrings/README.md) | [下一题: 13. Rearrange Alternately](../13-rearrange-alternately/README.md) →

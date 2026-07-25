@@ -1,89 +1,57 @@
 # 16. String Compression
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-string
+给定仅含小写英文字母的字符串 `s`，将其压缩为「字符+连续重复次数」的格式。例如 `aaaabbbcca` → `a4b3c2a1`。单字符不附加数字（如 `a` 而非 `a1`）。返回压缩后的字符串。
 
-two pointer
+## 直观理解
 
-## Problem Statement
+把字符串想象成一条传送带上的彩色积木，同色的相邻积木是一「坨」。我们从左到眼扫一遍，**数清楚每一坨有多少块**，然后记下「颜色+数量」就收工。扫到下一坨就重新计数。
 
-You are given a string consisting of lowercase English letters. Your task is to compress the string into a new format where consecutive repeated characters are replaced with the character followed by the count of its repetitions. If a character appears only once, it should just appear as it is.
+## 关键观察
 
-## Input & Output
+1. **连续段是压缩的唯一单位**：压缩规则只看相邻重复字符，断开就得重新开始。
+2. **单字符 count=1 可省略**：这不会损失信息，反而让输出更紧凑。
+3. **线性扫描足够**：只需一次遍历，遇到段尾就输出，无需额外数据结构和回溯。
 
-### Input Format
+## 算法步骤
 
-- A string `s` containing only lowercase English letters.
+1. 初始化结果列表 `result`，起点 `start = 0`。
+2. 用指针 `i` 从 `1` 遍历到 `len(s)`（含右端，用 `range(1, len(s)+1)`）：
+   - 若 `i == len(s)` 或 `s[i] != s[start]`（段尾），则 `count = i - start`，将 `s[start] + (str(count) if count > 1 else '')` 追加到 `result`，然后 `start = i`。
+3. 返回 `''.join(result)`。
 
-### Input Constraints
+## 举例走一遍
 
-- `1 <= len(s) <= 100`
+输入 `s = "aaaabbbcca"`：
 
-### Output Format
+| i | s[i] vs s[start] | count | 输出 | start 更新 |
+|---|-----------------|-------|------|-----------|
+| 4 | `a != b`，段尾 | 4 | `a4` | 4 |
+| 7 | `b != c`，段尾 | 3 | `b3` | 7 |
+| 9 | `c != a`，段尾 | 2 | `c2` | 9 |
+| 10 | `i == len(s)`，段尾 | 1 | `a` | — |
 
-- A string representing the compressed version of the input.
+结果拼接：`a4` + `b3` + `c2` + `a` = `a4b3c2a`。
 
-## Examples
+## 复杂度推导
 
-### Example 1
+- **时间**：`i` 从 `1` 走到 `len(s)+1`，`start` 每次跳到段尾，最多移动 `len(s)+1` 次，整体 `O(n)`。
+- **空间**：结果列表最长为 `n`（每段长度 1），故 `O(n)` 额外空间（不算输入本身）。
 
-#### Input
+## 替代方案与权衡
 
-```
-aaaabbbcca
-```
+- **双端队列拼接字符串**：每次 `+=` 触发新字符串分配，复杂度升至 `O(n²)`；用列表 `append` 最后 `join` 才是线性标准做法。
+- **正则匹配**：`re.sub(r'(.)\1*', ...)` 可一行实现，但正则引擎内部仍是线性扫描，且引人外部依赖。
 
-#### Output
+## 代码与测试
 
-```
-a4b3c2a1
-```
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-#### Explanation
-
-The character `a` appears 4 times consecutively, followed by `b` three times, then `c` twice, and finally `a` once.
-
-### Example 2
-
-#### Input
-
-```
-abcccdeeeeffff
-```
-
-#### Output
-
-```
-ab1c3d1e4f4
+```bash
+python3 -m unittest -v
 ```
 
-#### Explanation
+---
 
-All single characters are followed by `1`, while consecutive characters are followed by their counts.
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-游程编码：找到每个连续相同字符段，段长大于 1 才附加数字。测试以明确书面规则为准。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(n)`
-
-> 注意：原样例对单字符是否添加 `1` 前后矛盾。本工程按 Problem Statement 的明确规则测试。
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 15. Max Sum Substring](../15-max-sum-substring/README.md) | [下一题: 17. Sort by Frequency](../17-sort-by-frequency/README.md) →

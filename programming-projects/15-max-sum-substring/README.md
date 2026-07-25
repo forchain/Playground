@@ -1,115 +1,63 @@
 # 15. Max Sum Substring
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-string
+给定一串数字字符，找出**严格递减**的连续子串中数字和的最大值。子串至少包含一个字符。
 
-greedy
+示例：`"9875"` → `9+8+7+5=29`；`"1234"` → `4`（任意两个相邻位都不递减，单字符最大为 4）；`"404"` → `4`（子串 "4" 与 "40" 的和均为 4）。
 
-sliding window
+## 直观理解
 
-## Problem Statement
+想象你在排队——每个人手里拿一张数字卡片，规则是**后面的人必须比前面的人数字小**才能站成一队。不满足时，后面的人另起一队。每队就是一个满足条件的子串，我们要的是「哪一队卡片数字之和最大」。
 
-Given a string of digits, you need to determine the largest sum of a contiguous substring whose digits are strictly decreasing from left to right.
+扫描时维护当前队的累加和；有人卡片数字不再更小时，这个人就到新队去了，之前的队已经「封队」，它的和被纳入比较。
 
-A substring must consist of one or more consecutive characters from the string.
+## 关键观察
 
-## Input & Output
+1. **递减断开即子串结束**：当 `s[i] <= s[i+1]` 时，以 `s[i]` 结尾的递减子串无法再延伸，必须从 `s[i+1]` 重新开始计和。
+2. **答案必来自某个「封队」时刻**：每次断开时，当前的 `running` 和是一个完整递减子串的和，是答案的候选。
+3. **单字符自动覆盖**：递减永远从单个字符开始（`running` 初始化为 `int(s[0])`），无需额外处理。
 
-### Input Format
+## 算法步骤
 
-- A single string `s` consisting of digits (0-9).
+1. 初始化 `best = running = int(s[0])`，将第一个数字作为初始递减子串。
+2. 遍历相邻字符对 `(previous, current)`（通过 `zip(s, s[1:])`）。
+3. 若 `previous > current`（严格递减）：将 `current` 加入当前子串，`running += digit`。
+4. 否则：递减断开，从 `current` 开始新子串，`running = digit`。
+5. 每轮用 `best = max(best, running)` 更新全局最大和。
+6. 返回 `best`。
 
-### Input Constraints
+## 举例走一遍
 
-- `1 <= length(s) <= 1000`
+输入：`"9875"`。
 
-### Output Format
+- `best = running = 9`
+- `'9' > '8'` → `running = 9+8 = 17`，`best = max(9,17) = 17`
+- `'8' > '7'` → `running = 17+7 = 24`，`best = max(17,24) = 24`
+- `'7' > '5'` → `running = 24+5 = 29`，`best = max(24,29) = 29`
+- 结束，返回 `29` ✓。
 
-- Return the **maximum possible sum** of digits of any contiguous substring where each digit is **strictly less than the previous digit**.
+输入：`"1234"`：每次 `previous > current` 均为假，子串从未延伸，`running` 始终等于当前数字，最大值为 `4`（即 `max(map(int, s))`）。
 
-## Examples
+## 复杂度推导
 
-### Example 1
+- **时间**：`zip(s, s[1:])` 遍历 `n-1` 对，每对 O(1) 操作，总 O(n)。
+- **空间**：仅用两个整数变量 `best` 和 `running`，O(1) 额外空间。
 
-#### Input
+## 替代方案与权衡
 
-```
-9875
-```
+- **暴力枚举所有子串**：`O(n²)` 枚举起点终点，再 `O(n)` 验证递减性，总 `O(n³)`。小数据可调试，大数据必然超时。
+- **动态规划**：可把问题建模为「以每个位置结尾的最大递减子串和」，状态转移相同——实质与贪心扫描等价，但写法更繁琐。
+- **Kadane 变体**：标准 Kadane 解决最大子数组和（允许任何符号），本题增加「递减」约束后变成「不满足条件则重置」，与 Kadane 的核心逻辑一致，只是重置条件不同。
 
-#### Output
+## 代码与测试
 
-```
-29
-```
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-#### Explanation
-
-The substring "9875" gives the maximum sum of `9 + 8 + 7 + 5 = 29`.
-
-### Example 2
-
-#### Input
-
-```
-1234
-```
-
-#### Output
-
-```
-4
+```bash
+python3 -m unittest -v
 ```
 
-#### Explanation
+---
 
-No two adjacent digits form a strictly decreasing pair.
-The maximum sum comes from the single digit substring `4`.
-
-### Example 3
-
-#### Input
-
-```
-404
-```
-
-#### Output
-
-```
-4
-```
-
-#### Explanation
-
-Valid strictly decreasing substrings:
-
-- `4`
-- `40 → 4 + 0 = 4`
-
-The maximum sum is `4`.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-扫描连续递减段并维护该段数字和；递减关系断开时从当前数字重新开始。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(1)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 14. String Rotation Check](../14-string-rotation-check/README.md) | [下一题: 16. String Compression](../16-string-compression/README.md) →

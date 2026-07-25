@@ -1,97 +1,55 @@
 # 8. Kth Largest Element
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-array
+给定整数数组 `arr` 和整数 `k`，求第 `k` 大的元素（1-indexed）。接口 `solution(n, arr, k)`。
 
-sorting
+样例：`[3,2,1,5,6,4], k=2` 输出 `5`；`[7,9,3,2], k=4` 输出 `2`。
 
-searching
+## 直观理解
 
-## Problem Statement
+把数组想象成赛场上的选手成绩，按成绩从高到低排成一列。第 `k` 大就是站在第 `k` 位的那个选手。直接把这列人按成绩降序排好，第 `k` 个位置站的就是答案——重复成绩也各占一个位置，题目按顺序数。
 
-You are given an array of integers and an integer `k`. Your task is to find the `k`th largest element (1-indexed) in the array.
+## 关键观察
 
-## Input & Output
+1. **降序排列后直接定位**：数组降序排列后，下标 `k-1` 即为第 `k` 大元素。
+2. **k 的合法范围**：题目保证 `1 ≤ k ≤ n`，无需额外越界检查。
+3. **重复值处理**：第 `k` 大按排序后的位置计数，相同值各自占位，结果唯一。
 
-### Input Format
+## 算法步骤
 
-- The first line of input contains an integer `n`, the size of the array (1 ≤ n ≤ 100).
-- The second line contains `n` integers separated by spaces, representing the array elements. Each array element `a[i]` satisfies `−10^4 ≤ a[i] ≤ 10^4`.
-- The third line contains a single integer `k` (1 ≤ k ≤ n), which specifies the position of the largest element to find.
+1. 将数组按降序排序。
+2. 返回排序后下标 `k-1` 处的元素。
 
-### Input Constraints
+## 举例走一遍
 
-- 1 ≤ n ≤ 100
-- −10^4 ≤ a[i] ≤ 10^4
-- 1 ≤ k ≤ n
+输入：`n=6, arr=[3,2,1,5,6,4], k=2`。
 
-### Output Format
+**Step 1**：降序排序得 `[6,5,4,3,2,1]`。
+**Step 2**：取下标 `k-1 = 1` 的元素，得 `5`。
 
-- A single integer representing the `k`th largest element in the array.
+输出 `5` ✓。
 
-## Examples
+## 复杂度推导
 
-### Example 1
+- **排序成本**：`sorted` 在 CPython 中使用 Timsort，`O(n log n)` 时间。
+- **切片索引成本**：`O(1)`。
+- **总时间**：`O(n log n)`。
+- **总空间**：`O(n)`（sorted 返回新列表）；不计输入则 `O(1)` 额外空间。
 
-#### Input
+## 替代方案与权衡
 
-```
-6
-3 2 1 5 6 4
-2
-```
+- **小顶堆**：维护大小为 `k` 的小顶堆，时间 `O(n log k)`，当 `k << n` 时优于全排序，但实现更繁。
+- **快速选择（Quickselect）**：期望 `O(n)`，最坏 `O(n²)`；不需要全部排序，但实际常数因子大，且最坏情况不稳定。
 
-#### Output
+## 代码与测试
 
-```
-5
-```
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-#### Explanation
-
-The sorted array in descending order is [6, 5, 4, 3, 2, 1]. The 2nd largest element is `5`.
-
-### Example 2
-
-#### Input
-
-```
-4
-7 9 3 2
-4
+```bash
+python3 -m unittest -v
 ```
 
-#### Output
+---
 
-```
-2
-```
-
-#### Explanation
-
-The sorted array in descending order is [9, 7, 3, 2]. The 4th largest element is `2`.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-降序排序后，第 k 大元素位于下标 k-1。题意按元素计数，因此重复值也占位置。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n log n)`
-- 空间复杂度：`O(n)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 7. Find Missing Number](../07-find-missing-number/README.md) | [下一题: 9. Max Xor Subarray](../09-max-xor-subarray/README.md) →

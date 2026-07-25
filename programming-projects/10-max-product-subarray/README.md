@@ -1,93 +1,73 @@
 # 10. Max Product Subarray
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-array
+给定整数数组 `nums`（`1 ≤ n ≤ 100`，`−10 ≤ nums[i] ≤ 10`），求连续子数组（至少包含一个元素）之积的最大值。接口 `solution(n, arr)`。
 
-subarray
+样例：`[2, 3, -2, 4, -1]` 输出 `48`（整个数组）；`[-2, 0, -1, 3]` 输出 `3`（子数组 `[3]`）。
 
-greedy
+## 直观理解
 
-## Problem Statement
+把数组想象成一排温度计，每天的气温（正数让乘积变大，负数让乘积变小）。我们要找连续几天里「累计气温乘积」最大的一天。
 
-Given an array of integers, find the contiguous subarray within the array (containing at least one number) which has the largest product.
+关键在于**负数的反转效应**：一个很小的负乘积遇上另一个负数，会突然变成很大的正数。所以不能只盯着"最大"，还必须同时记住"最小"——因为它可能在下一秒翻盘。
 
-## Input & Output
+这就像走钢丝时既要看前方最高点，也要记着身后最低点，随时准备「由负转正」。
 
-### Input Format
+## 关键观察
 
-- The first line contains an integer `n`, the size of the array.
-- The second line contains `n` integers, the elements of the array.
+1. **同时跟踪最大与最小**：以位置 `i` 结尾的子数组，最大积 `max_here` 和最小积 `min_here` 是绑定的——遇到负数时二者互换角色。
+2. **候选三元组**：`value`（重启一段）、`max_here * value`（接在最大积后面）、`min_here * value`（接在最小积后面，可能翻转为最大）。这三者覆盖了所有合法连续子数组的末状态。
+3. **答案全局更新**：`answer` 记录遍历过程中见过的所有 `max_here`，保证最终返回的是全局最大。
 
-### Input Constraints
+## 算法步骤
 
-- 1 ≤ n ≤ 100
-- -10 ≤ array[i] ≤ 10
+1. 初始化 `max_here = min_here = answer = arr[0]`（首元素同时是当前最大与最小）。
+2. 从第二个元素开始遍历：
+   - 构造候选三元组 `(value, max_here * value, min_here * value)`；
+   - 更新 `max_here = max(候选)`，`min_here = min(候选)`；
+   - 用 `max_here` 更新全局 `answer`。
+3. 返回 `answer`。
 
-### Output Format
+## 举例走一遍
 
-- Return a single integer, the maximum product of a contiguous subarray.
+输入：`n=5, arr=[2, 3, -2, 4, -1]`，期望输出 `48`。
 
-## Examples
+**Step 1**：初始化 `max_here = min_here = answer = 2`。
 
-### Example 1
+**Step 2**：遍历 `arr[1:] = [3, -2, 4, -1]`。
 
-#### Input
+| 步骤 | `value` | 候选 `(value, max*val, min*val)` | `max_here` | `min_here` | `answer` |
+|------|---------|----------------------------------|------------|------------|----------|
+| 初始化 | 2 | — | 2 | 2 | 2 |
+| i=1 | 3 | `(3, 2·3=6, 2·3=6)` | 6 | 3 | 6 |
+| i=2 | -2 | `(-2, 6·(-2)=-12, 3·(-2)=-6)` | -2 | -12 | 6 |
+| i=3 | 4 | `(4, -2·4=-8, -12·4=-48)` | 4 | -48 | 6 |
+| i=4 | -1 | `(-1, 4·(-1)=-4, -48·(-1)=48)` | 48 | -4 | 48 |
 
+**Step 3**：返回 `48` ✓。
+
+关键转折点在 `i=4`（`-1`）：此时 `min_here = -48`，乘以 `-1` 翻转为 `48`，成为全局最大——这正是负数反转的威力。
+
+## 复杂度推导
+
+- **时间复杂度**：`O(n)`，一次线性扫描，每个元素做常数次运算（三元组构造 + 两次 `max/min`）。
+- **空间复杂度**：`O(1)` 额外空间，只用三个变量（`max_here`、`min_here`、`answer`），与输入规模无关。
+
+## 替代方案与权衡
+
+- **暴力枚举所有子数组**：`O(n²)` 时间、枚举所有 `(i, j)` 组合并逐个求积，对 `n ≤ 100` 尚可接受，但大 `n` 下远逊于线性解法。实现简单、无需理解负数翻转，适合课堂快速验证思路。
+- **分治法**：将数组从中间分成两半，递归求左半、右半的最大积，以及跨越中点的最大积。复杂度 `O(n log n)`，比线性差，但自然处理了"子数组必须连续"的约束，且能揭示"最大积要么在左半、要么在右半、要么跨中点"的结构。
+- **动态规划（二维）**：定义 `dp[i][j]` 为以 `i` 结尾、长度为 `j` 的子数组积，状态转移 `dp[i][j] = dp[i][j-1] * arr[i-j+1]`。时间 `O(n²)`、空间 `O(n²)`，本质上与暴力无异——没有利用"只需要以当前位置结尾的最大/最小积"这一一维压缩。
+
+## 代码与测试
+
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
+
+```bash
+python3 -m unittest -v
 ```
-5
-2 3 -2 4 -1
-```
 
-#### Output
+---
 
-```
-48
-```
-
-#### Explanation
-
-The subarray `[2, 3, -2, 4, -1]` has the maximum product of 48.
-
-### Example 2
-
-#### Input
-
-```
-4
--2 0 -1 3
-```
-
-#### Output
-
-```
-3
-```
-
-#### Explanation
-
-The subarray `[3]` has the maximum product of 3.
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-同时维护以当前位置结尾的最大和最小乘积；负数可能把最小负积翻转成最大正积。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(1)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 9. Max Xor Subarray](../09-max-xor-subarray/README.md) | [下一题: 11. Count Distinct Substrings](../11-count-distinct-substrings/README.md) →

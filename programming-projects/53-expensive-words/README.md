@@ -1,98 +1,70 @@
 # 53. Expensive Words
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-string
+每个字母对应其在字母表中的位置（a=1, b=2, …, z=26），大小写等价。**全大写**的单词其价值翻倍。计算句子中所有单词的价值总和，非字母字符不参与计算。接口 `solution(sentence)`。
 
-## Problem Statement
+样例：`"abc ABC Abc"` 输出 `24`；`"ab-c A-BC"` 输出 `18`。
 
-Each letter in a sentence is worth its position in the alphabet (i.e. a = 1, b = 2, c = 3, d = 4, e = 5,..., z = 26). Uppercase alphabets have the same values as lowercase ones. However, if a word is **all** in UPPERCASE, the value of that word is doubled. Complete the function `solution()` that calculates the total value of the words in a sentence. Non-alphabet characters are ignored in this calculation.
+## 直观理解
 
-## Input & Output
+把每个单词看成一件商品，商品的价格等于它所有字母的「身价」之和。如果这件商品是「豪华版」（全大写），价格直接翻倍。
 
-### Input Format
+计算过程就是一条流水线：拆单词 → 过滤掉标点（它们既不是字母也不影响大小写判断）→ 累加身价 → 豪华版翻倍 → 加入总价。没有任何高深的搜索或优化，就是一步到位的模拟。
 
-The first and only line of input contains a string.
+## 关键观察
 
-### Input Constraints
+1. **标点被过滤但仍参与大小写判断**：`-` 不是字母，被过滤掉后 `A-BC` 只剩 `A`、`B`、`C`，三者全大写，所以翻倍——符合题意。
+2. **大小写只看字母**：`Abc` 中只有 `A` 是大写，但其余字母不是，全大写条件不满足，不翻倍。
+3. **单次线性扫描**：句子只遍历常数次，每个单词也只遍历常数次，总复杂度由输入长度唯一确定。
 
-- The sentence has at least one word
-- Ignore spaces and punctuation
-- Remember that the value of a word isn't doubled unless all the letters in it are uppercased.
+## 算法步骤
 
-### Output Format
+1. 按空格分割句子得到单词列表。
+2. 对每个单词，提取其中的字母部分（`isalpha`）。
+3. 将字母转为小写，计算其 `ord(letter) - ord('a') + 1` 的累加和。
+4. 若单词至少有一个字母且所有字母均大写，则价值乘以 2。
+5. 将该词价值加入总sum，返回总和。
 
-The output is an integer
+## 举例走一遍
 
-## Examples
+输入：`"abc ABC Abc"`
 
-### Example 1
+- `"abc"`：`a(1)+b(2)+c(3)=6`，不全大写，不翻倍 → `6`
+- `"ABC"`：`A(1)+B(2)+C(3)=6`，全大写，翻倍 → `12`
+- `"Abc"`：`A(1)+b(2)+c(3)=6`，不全大写，不翻倍 → `6`
 
-#### Input
+`6 + 12 + 6 = 24`，输出 `24` ✓。
 
-```
-abc ABC Abc
-```
+输入：`"ab-c A-BC"`
 
-#### Output
+- `"ab-c"`：过滤非字母得 `abc`，`1+2+3=6`，不全大写 → `6`
+- `"A-BC"`：过滤非字母得 `ABC`，`1+2+3=6`，全大写，翻倍 → `12`
 
-```
-24
-```
+`6 + 12 = 18`，输出 `18` ✓。
 
-#### Explanation
+## 复杂度推导
 
-- Word 1's value = 1 + 2 + 3 = 6
-- Word 2's value = (1 + 2 + 3) x 2 = 12
-- Word 3's value = 1 + 2 + 3 = 6
+设句子长度为 `n`（字符总数）。
 
-Total value = 6 + 12 + 6 = 24
+- `split()` 遍历一遍字符串找到所有空格，时间 `O(n)`。
+- 对每个单词，`isalpha()` 和 `ord` 计算均只扫描字母部分；所有单词的字母总数 ≤ `n`，故这部分整体 `O(n)`。
+- 总时间 `O(n)`，总空间 `O(n)`（存放提取出的字母列表），不计输入本身则为 `O(1)` 额外空间。
 
-### Example 2
+## 替代方案与权衡
 
-#### Input
+- **正则表达式**：`re.findall(r'[a-zA-Z]+', sentence)` 提取单词更简洁，但引人 `re` 模块开销，速度略慢。对本题规模差异可忽略。
+- **字符位移表**：预建一个 256 长的数组 `char_val[ord(c)] = ord(c.lower()) - ord('a') + 1`，省去每次 `ord` 与减法，但空间换时间在小数据上不值当。
+- **逐字符流式处理**：不用 `split`，边扫边组装当前单词。逻辑稍复杂，适合极致内存限制场景；本题用 `split` 更清晰。
 
-```
-ab-c A-BC
-```
+## 代码与测试
 
-#### Output
-
-```
-18
-```
-
-#### Explanation
-
-- Word 1's value = 1 + 2 + 3 = 6
-- Word 2's value = (1 + 2 + 3) x 2 = 12
-
-Total value = 6 + 12 = 18
-
-## User Task
-
-Your task is to complete the function `solution()` which returns the expected answer. You don't need to read the input, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-按空白划分单词，过滤标点后计算字母序号和，并对全大写单词翻倍。
-
-### 正确性说明
-
-每个字母按定义贡献其序号，非字母被过滤故贡献为零。对每个词仅在全部有效字母均大写时乘二，最后求和与题目逐词计价完全一致。
-
-### 复杂度分析
-
-时间 O(n)，单个词的临时字母列表最坏 O(n)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 52. Smallest subarray with sum greater than x](../52-smallest-subarray-with-sum-greater-than-x/README.md) | [下一题: 54. Number String](../54-number-string/README.md) →

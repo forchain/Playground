@@ -1,116 +1,66 @@
 # 45. Balanced Word
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-## Problem Statement
+按字母表顺序（a=1, b=2, ..., z=26）给单词中每个字符赋值。若左半部分字符值之和等于右半部分字符值之和，则称为 balanced word。函数返回 1 表示平衡，返回 0 表示不平衡，奇数长度返回 -1。
 
-We assign a value to each character in a word, based on their position in the alphabet (a = 1, b = 2, ... , z = 26). A balanced word is one where the sum of values of the characters on the left-hand side of the word equals the sum of values of the characters on the right-hand side.
+## 直观理解
 
-Complete the function `solution` that returns integer `1` if the word is balanced, and `0` if it's not. Return `-1` if the word has an odd number of letters.
+把一个单词想象成一根绳子，中间打个结（midpoint），左边站一个人，右边站一个人，两人各拎自己那一段。每个人受到的「拉力」等于他手里字符的编号之和。balanced word 就是两人拉力相等的单词。判断方法很直接：先看长度能不能从中间切开，再比左右两边的拉力之和。
 
-## Input & Output
+## 关键观察
 
-### Input Format
+1. **奇数长度直接返回 -1**：绳子无法从中间均分，奇数长度的单词不可能平衡。
+2. **只算一次全串求和就够了**：左右两半各是全串的镜像，各自遍历一次等于遍历全串一次，时间没有浪费。
+3. **值相等即平衡，不需要记录中间结果**：两次求和都是独立累积，直接比较即可。
 
-The first line contains a String input
+## 算法步骤
 
-### Input Constraints
+1. 若 `len(word)` 为奇数，直接返回 `-1`。
+2. 取中点 `middle = len(word) // 2`。
+3. 计算左半 `word[:middle]` 的字符值之和：`sum(ord(ch) - ord('a') + 1 for ch in left)`。
+4. 计算右半 `word[middle:]` 的字符值之和，方法同上。
+5. 比较两和：相等返回 `1`，不等返回 `0`。
 
-All words will be lowercase, and have a minimum of 2 characters
+## 举例走一遍
 
-### Output Format
+输入：`word = "zips"`
 
-The output must be an integer which satisfies the required condition
+**Step 1**：`len("zips") = 4`（偶数），继续。
 
-## Examples
+**Step 2**：`middle = 2`。
 
-### Example 1
+**Step 3**：左半 `"zi"`，`z=26, i=9`，和 = 35。
 
-#### Input
+**Step 4**：右半 `"ps"`，`p=16, s=19`，和 = 35。
 
-```
-zips
-```
-
-#### Output
-
-```
-1
-```
-
-#### Explanation
-
-The input string `zips` is divided to `zi` and `ps`.
-
-- Sum of the position of characters in `zi` is 26 + 9 is 35
-- Sum of the position of characters in `ps` is 16 + 19 is 35
-
-As the sum of left-hand side and right-hand side characters is same so return 1
-
-### Example 2
-
-#### Input
-
-```
-bray
-```
-
-#### Output
-
-```
-0
-```
-
-#### Explanation
-
-```
-The input string bray divided to br and ay
-- Sum of the values of characters in br is 20
-- Sum of the position of characters in  ay is 26
-```
-
-### Example 3
-
-#### Input
-
-```
-arise
-```
-
-#### Output
-
-```
--1
-```
-
-#### Explanation
-
-As `arise` has an odd number of letters, the output is -1
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
+**Step 5**：35 == 35，返回 `1` ✓。
 
 ---
 
-## Python 解法
+输入：`word = "arise"`
 
-### 解题思路
+**Step 1**：`len("arise") = 5`（奇数），直接返回 `-1` ✓。
 
-先排除奇数长度，再分别累加左右两半字符的字母序号并比较。
+## 复杂度推导
 
-### 正确性说明
+- 两次遍历各 O(n/2)，合计 O(n) 时间。
+- 每次遍历使用常数个额外变量（累加器、循环变量），O(1) 额外空间。
+- 切片操作 `word[:middle]` 和 `word[middle:]` 在 CPython 中会创建新字符串对象，但题目通常不计输入本身的空间，故空间复杂度计为 O(n)（若计入输入则再加 O(n)）。
 
-偶数长度时切片恰好覆盖且仅覆盖左右两半；两次求和就是题目定义的两侧权值，故相等时返回 1，否则返回 0。奇数长度无法均分，返回 -1。
+## 替代方案与权衡
 
-### 复杂度分析
+- **单次遍历同时累加左右**：用两个累加器，指针从两端向中间走，同时累加。逻辑稍繁琐，但可以把切片操作省掉，空间更省。
+- **前缀和打表**：先遍历一遍建前缀和数组，再 O(1) 查左右段和。方便扩展到多区间查询，但对本题一次性比较的场景过于复杂。
 
-时间 O(n)，切片占用 O(n) 额外空间。
+## 代码与测试
 
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 44. Toffees in a Packet](../44-toffees-in-a-packet/README.md) | [下一题: 46. Smallest Subarray](../46-smallest-subarray/README.md) →

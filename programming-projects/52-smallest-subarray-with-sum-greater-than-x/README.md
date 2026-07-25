@@ -1,98 +1,68 @@
-# 52. Smallest subarray with sum greater than x
+# 52. Smallest Subarray with Sum Greater Than x
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-array
+给定整数数组 `arr`（长度 `n`）和整数 `x`，求**和严格大于 `x`**的最短连续子数组的长度。无解返回 0。
 
-subarray
+接口：`solution(n, x, arr)` → `int`。
 
-## Problem Statement
+## 直观理解
 
-Given an array of integers `arr` of length `n` and a number `x`, find the smallest subarray with sum greater than `x`.
+想象一个人沿着一排数字从左走到右，边走边累加脚步下的数值，手中始终握着一个「最短距离」的记录。只要当前累加和减去某个**更早的起点**的累加和能超过 `x`，就找到了一条合法路径——然后把那个起点扔掉，因为更靠右的起点只可能让路径更短。每一步结束时，还要顺手把「累加和更大、位置却更靠左」的候选清除掉，因为它们永远不会被用到。
 
-## Input & Output
+## 关键观察
 
-### Input Format
+1. **前缀和转换**：`subarray[i..j]` 的和 = `prefix[j+1] - prefix[i]`。把「子数组和 > x」变成「两个前缀的差 > x」。
+2. **单调队列维护候选左端点**：队列按**下标递增**存储前缀和严格递增的候选值。这意味着队首永远是「最早的」候选，队尾永远是最优的候选。
+3. **每个下标至多入队、出队一次**：总操作数 O(n)，整体线性时间。
 
-- The first line is an integer `n`, which represents the number of integers in the array
-- The next line represents the integer `x`
-- The next line contains `n` space-separated integer values of `arr`
+## 算法步骤
 
-### Input Constraints
+1. 构造前缀和数组 `prefix`，其中 `prefix[0] = 0`，`prefix[k]` 为前 `k` 个元素之和。
+2. 用双端队列 `candidates` 存放**可能成为合法子数组左端点**的下标，初始为空。
+3. 遍历 `right = 0..n`（对应 `prefix` 的每个位置）：
+   - 当 `prefix[right] - prefix[candidates[0]] > x` 时，队首构成合法子数组，更新 `best`，弹出队首（尝试更短的区间）。
+   - 插入 `right` 前，弹出队尾所有 `prefix[下标] >= prefix[right]` 的项（它们更晚、更小，支配旧候选）。
+   - 将 `right` 入队。
+4. 若 `best` 未被更新，返回 0；否则返回 `best`。
 
-- `n >= 2`
-- `x` <= sum of `arr`
+## 举例走一遍
 
-### Output Format
+`arr = [1, 4, 45, 6, 0, 19]`，`x = 51`，期望输出 `3`（子数组 `[4, 45, 6]`）。
 
-An integer representing the size of the smallest subarray.
+`prefix = [0, 1, 5, 50, 56, 56, 75]`
 
-## Examples
+| `right` | `current = prefix[right]` | `candidates`（入队前） | 合法左端弹出 | `best` |
+|---------|--------------------------|----------------------|------------|--------|
+| 1 | 1 | `[0]` | 无（1-0=1 不超） | inf |
+| 2 | 5 | `[0,1]` | 无 | inf |
+| 3 | 50 | `[0,1,2]` | 无（50-0=50 不超） | inf |
+| 4 | 56 | `[0,1,2,3]` | `candidates[0]=0`：56-0=56>51 → `best=4`，弹出 0 | 4 |
+| 5 | 56 | `[1,2,4]`（弹出 3，因为 56>=56） | 无（56-1=55>51，但先处理队首） | 4 |
+| 5 | 同上 | `[2,4]`（再次弹出队首 1：56-1=55>51） | `best=min(4,5-2)=3`，弹出 2 | 3 |
+| 6 | 75 | `[4,5]` | 无（75-4=71>51 → 但队首是 4，需再循环一次；75-5=70>51 → 弹出 5） | 3 |
 
-### Example 1
+最终 `best = 3`，对应子数组 `[4,45,6]`（下标 1~3）。✓
 
-#### Input
+## 复杂度推导
 
-```
-6
-51
-1 4 45 6 0 19
-```
+- **时间**：前缀和 O(n)，每个 `right` 下标最多一次入队、一次出队，总 O(n)。
+- **空间**：`prefix` 数组 O(n)，`candidates` 双端队列最坏 O(n)，总 O(n) 辅助空间。
 
-#### Output
+## 替代方案与权衡
 
-```
-3
-```
+- **暴力枚举所有子数组**：O(n²) 时间，对大数组不可接受。前缀和优化后仍需 O(n²) 找最小窗口。
+- **滑动窗口（仅限非负数组）**：若数组元素均非负，可用双指针维护窗口和，但题目未声明非负，通用解需单调队列。
+- **二分查找长度**：将「是否存在和 > x 的长度为 L 的子数组」作为判定函数，可在 O(n log n) 内求解，但实现不如单调队列直接。
 
-#### Explanation
+## 代码与测试
 
-We have to find a subarray whose sum is more than 51. `[4, 45, 6]` satisfies this condition and is the smallest such subarray possible. So, the output will be the size of this subarray, 3.
-
-### Example 2
-
-#### Input
-
-```
-5
-50
-1 10 3 40 18
-```
-
-#### Output
-
-```
-2
-```
-
-#### Explanation
-
-A subarray whose sum is greater than 50 is `[40, 18]`. This is the smallest subarray. So, the output is 2.
-
-## User Task
-
-Your task is to complete the function `solution()` which takes in two integers `n` and `x`, and the array `arr` as parameters and returns an integer. You don't need to read the input as a string. Just write code within the function block directly. You don't need to read the input as a string, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-先计算前缀和。用单调递增队列保存仍可能成为左端点的前缀下标：当前前缀与队首之差大于 `x` 时得到合法区间并弹出队首，以继续寻找更短区间；插入当前前缀前，删除队尾所有不小于它的前缀，因为当前下标更晚且前缀和更小，是严格更优的左端候选。该方法不要求数组元素非负。
-
-### 正确性说明
-
-对任意右端点，队列按下标递增且对应前缀和严格递增。若当前前缀减队首已经大于 `x`，该队首构成合法区间，弹出后只会让左端更靠右，从而可能得到更短答案。若一个旧前缀不小于当前前缀，那么当前前缀下标更晚、数值更小：对任何未来右端，它形成的区间既不会更长，区间和也不会更小，因此旧前缀可安全删除。所有被保留或删除的候选都按上述支配关系处理，所以最短合法区间不会遗漏。
-
-### 复杂度分析
-
-每个前缀下标至多入队、出队一次，时间 O(n)；前缀数组和队列空间 O(n)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 51. Sum of weights of the mangoes](../51-sum-of-weights-of-the-mangoes/README.md) | [下一题: 53. Expensive Words](../53-expensive-words/README.md) →

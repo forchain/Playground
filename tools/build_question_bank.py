@@ -14,6 +14,13 @@ PROJECT_RE = re.compile(r"^(?P<number>\d+)-(?P<slug>.+)$")
 TITLE_RE = re.compile(r"^#\s+(?P<number>\d+)\.\s+(?P<title>.+)$", re.MULTILINE)
 META_RE = re.compile(r"^>\s*(?:难度与建议用时：)?(?P<meta>.+)$", re.MULTILINE)
 HEADING_RE = re.compile(r"^##\s+(?P<name>.+?)\s*$", re.MULTILINE)
+NAV_RE = re.compile(
+    r"(?:←\s*\[上一题[^\]]*\]\(\./(?P<prev>\d+)-[^)]*/README\.md\)\s*)?"
+    r"(?:\|\s*)?"
+    r"(?:\[下一题[^\]]*\]\(\./(?P<next>\d+)-[^)]*/README\.md\)\s*→)?"
+)
+PREV_RE = re.compile(r"←\s*\[上一题[^\]]*\]\(\.\./(?P<prev>\d+)-[^)]*/README\.md\)\s*")
+NEXT_RE = re.compile(r"\[下一题[^\]]*\]\(\.\./(?P<next>\d+)-[^)]*/README\.md\)\s*→")
 
 
 def section(markdown: str, name: str) -> str:
@@ -42,6 +49,34 @@ def first_nonempty_line(markdown: str) -> str:
         if stripped:
             return stripped
     return ""
+
+
+def parse_nav(readme: str) -> tuple[int | None, int | None]:
+    """Return prev/next question numbers from the README nav line, if any."""
+    prev_match = PREV_RE.search(readme)
+    next_match = NEXT_RE.search(readme)
+    prev = int(prev_match.group("prev")) if prev_match else None
+    next_ = int(next_match.group("next")) if next_match else None
+    return prev, next_
+
+
+def join_sections(markdown: str, start_name: str, end_name: str) -> str:
+    """Return content from start_name H2 up to (but not including) end_name H2."""
+    start = re.search(rf"^##\s+{re.escape(start_name)}\s*$", markdown, re.MULTILINE)
+    if not start:
+        return ""
+    end = re.search(rf"^##\s+{re.escape(end_name)}\s*$", markdown[start.end() :], re.MULTILINE)
+    return markdown[start.end() : start.end() + end.start() if end else len(markdown)].strip()
+
+
+def strip_trailing_nav(markdown: str) -> str:
+    """Remove the horizontal-rule + prev/next nav line at the end of a README section."""
+    return re.sub(
+        r"\n*---\s*\n\s*(?:←\s*\[上一题[^\]]*\]\([^)]*\)\s*)?(?:\|\s*)?(?:\[下一题[^\]]*\]\([^)]*\)\s*→)?\s*\n*\Z",
+        "",
+        markdown,
+        flags=re.MULTILINE,
+    ).strip()
 
 
 def parse_metadata(readme: str, fallback_number: int, fallback_slug: str) -> tuple[int, str, str, str]:
@@ -104,15 +139,19 @@ def project_record(project: Path, domain: str, solution_name: str, root: Path) -
     readme = readme_path.read_text(encoding="utf-8")
     number, title, difficulty, duration = parse_metadata(readme, int(match.group("number")), match.group("slug"))
     if domain == "sql":
-        prompt = between_sections(readme, "题目", "解析")
-        explanation = between_sections(readme, "解析", "SQL 答案")
-        notes = between_sections(readme, "运行测试")
+        prompt = between_sections(readme, "题目", "直观理解") or between_sections(readme, "题目", "解析")
+        explanation = between_sections(readme, "直观理解", "SQL 答案") or between_sections(readme, "解析", "SQL 答案")
+        notes = strip_trailing_nav(between_sections(readme, "运行测试"))
+        prev_num, next_num = parse_nav(readme)
+        prev_id = f"sql-{prev_num:02d}" if prev_num else None
+        next_id = f"sql-{next_num:02d}" if next_num else None
     else:
-        prompt = between_sections(readme, "Problem Statement", "Python 解法") or readme
-        explanation = between_sections(readme, "Python 解法")
-        notes = "\n\n".join(
-            part for part in (section(explanation, heading) for heading in ("正确性说明", "复杂度", "代码与测试")) if part
-        )
+        prompt = section(readme, "题目")
+        explanation = join_sections(readme, "直观理解", "代码与测试")
+        notes = strip_trailing_nav(section(readme, "代码与测试"))
+        prev_num, next_num = parse_nav(readme)
+        prev_id = f"programming-{prev_num:02d}" if prev_num else None
+        next_id = f"programming-{next_num:02d}" if next_num else None
 
     answer = solution_path.read_text(encoding="utf-8").strip()
     test_path = project / "test_solution.py"
@@ -130,6 +169,8 @@ def project_record(project: Path, domain: str, solution_name: str, root: Path) -
         "answer": answer,
         "answerLanguage": "sql" if domain == "sql" else "python",
         "notesMarkdown": notes.strip(),
+        "prevId": prev_id,
+        "nextId": next_id,
         "paths": {
             "readme": relative(readme_path),
             "solution": relative(solution_path),

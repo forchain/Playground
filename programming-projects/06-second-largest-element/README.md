@@ -1,110 +1,59 @@
 # 6. Second Largest Element
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-array
+给定整数数组 `arr`，返回其中第二大的**不同**元素；若不存在（即所有元素相同），返回 `-1`。
 
-sorting
+## 直观理解
 
-## Problem Statement
+想象一次短跑比赛记录排名：裁判报一个成绩，**记录当前冠军和亚军**。报完所有人，冠军一定无误，亚军只可能在「与当前冠军不同且比现有亚军更大」的人中出现——这正好对应一次遍历维护两个变量。
 
-You are given an array of integers. Your task is to find the second largest element in the array. If the array does not have at least two distinct elements, return `-1`.
+## 关键观察
 
-## Input & Output
+1. **答案只可能是「与最大不同的次大值」**：等于最大值的数对结果没有任何影响。
+2. **一次遍历足以找到答案**：遍历过程中维护 `(largest, second)` 两个变量即可，无需排序或额外空间。
+3. **边界在于「所有元素相同」**：当第二大的值从未被更新过（始终为 `None`），说明不存在不同元素。
 
-### Input Format
+## 算法步骤
 
-- An integer `n` denoting the size of the array.
-- An array of `n` integers.
+1. 初始化 `largest = None`，`second = None`。
+2. 遍历数组中每个 `value`：
+   - 若 `value > largest`：原来最大变为第二大，更新 `second = largest`，`largest = value`。
+   - 否则若 `value != largest` 且 (`second is None` 或 `value > second`)：更新 `second = value`。
+3. 遍历结束后，若 `second` 仍为 `None` 返回 `-1`，否则返回 `second`。
 
-### Input Constraints
+## 举例走一遍
 
-- `2 <= n <= 100`
-- `-10^6 <= array[i] <= 10^6`
+输入：`arr = [2, 3, 6, 6, 5]`
 
-### Output Format
+| 步骤 | value | largest | second | 说明 |
+|------|-------|---------|--------|------|
+| 1 | 2 | 2 | None | 首个值初始化 largest |
+| 2 | 3 | 3 | 2 | 3 > 2，更新 largest；旧 largest 降为 second |
+| 3 | 6 | 6 | 3 | 6 > 3，更新 largest；旧 largest 降为 second |
+| 4 | 6 | 6 | 3 | 6 == largest，跳过（等于最大值的数无效） |
+| 5 | 5 | 6 | 5 | 5 < largest 但 5 > second（3），更新 second |
 
-- An integer representing the second largest element, or `-1` if there isn’t one.
+结果：`5` ✓。若输入为 `[10, 10, 10]`，则 second 始终为 None，返回 `-1`。
 
-## Examples
+## 复杂度推导
 
-### Example 1
+- **时间复杂度**：`O(n)`，仅遍历数组一次。
+- **空间复杂度**：`O(1)`，只用了两个额外变量，与输入规模无关。
 
-#### Input
+## 替代方案与权衡
 
-```
-5
-2 3 6 6 5
-```
+- **先排序后取第二大**：对数组排序（`O(n log n)`）后线性扫描找第二大值；对 `n ≤ 100` 的小数据更直观，但本题约束下不必要。
+- **两遍扫描**：第一遍找最大值，第二遍找「不等于最大值且最大」的元素，同样 `O(n)` 时间、`O(1)` 空间；与一次遍历思路等价，但多走一遍数组。
 
-#### Output
+## 代码与测试
 
-```
-5
-```
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-#### Explanation
-
-The largest element is `6`. The second largest distinct element is `5`.
-
-### Example 2
-
-#### Input
-
-```
-3
-10 10 10
+```bash
+python3 -m unittest -v
 ```
 
-#### Output
+---
 
-```
--1
-```
-
-#### Explanation
-
-The array has only one distinct element, so there is no second largest.
-
-### Example 3
-
-#### Input
-
-```
-6
-1 2 3 4 5 4
-```
-
-#### Output
-
-```
-4
-```
-
-#### Explanation
-
-The largest element is `5`. The second largest distinct element is `4`.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-一次遍历维护最大值和严格小于最大值的第二大值，重复最大值不会改变状态。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(1)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 5. Rotate Array Steps](../05-rotate-array-steps/README.md) | [下一题: 7. Find Missing Number](../07-find-missing-number/README.md) →

@@ -1,100 +1,66 @@
-# 56. Eat the number
+# 56. Eat the Number
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-array
+给定数组 `arr`，最左元素（称为 eater）可以吃掉右侧**严格小于**它的相邻元素，吃掉后自身变为两者之和。重复此过程，直到 eater 右侧相邻元素不再小于它为止。返回最终的数组。
 
-## Problem Statement
+输入：第一行 `n`，第二行 `n` 个整数。
+输出：一个数组。
 
-A number can eat the number to the right of it if it's smaller than itself. After eating that number, it becomes the sum of itself and that number. Your job is to return the final array after the leftmost element has finished "eating".
+样例：`[5, 3, 7, 30]` 最终 `[15, 30]`；`[5, 1, 4]` 最终 `[10]`。
 
-## Input & Output
+## 直观理解
 
-### Input Format
+想象一个贪吃蛇，最左边的格子（eater）只吃**紧邻的、比自己小的**邻居。每次吃掉后，它变大一点，继续向右看下一个邻居。一旦遇到一个不比自己小的邻居，整个过程立即结束——这个更大的邻居及其右边所有元素都保持不变，因为 eater 再也无法越过它。
 
-- The first line contains an integer `n`, the number of elements in input array.
-- The next line contains space-separated integers which are the elements of the array.
+## 关键观察
 
-### Input Constraints
+1. **过程最多遍历数组一次**：eater 每吃掉一个元素就向右移动一格（index += 1），永不回退。
+2. **终止条件即最终答案**：当 `values[index] < eater` 不再成立时，停止；返回 `[eater] + values[index:]`。
+3. **无需模拟多次迭代**：eater 只会变大，永远不会变小，所以只要一次从左到右的线性扫描即可。
 
-- Each array has at least 2 elements
-- Each element is an integer
+## 算法步骤
 
-### Output Format
+1. 初始化 `eater = values[0]`，`index = 1`。
+2. 当 `index < len(values)` 且 `values[index] < eater` 时：
+   - `eater += values[index]`（吃掉邻居）
+   - `index += 1`（向右推进）
+3. 返回 `[eater] + values[index:]`（eater 加上剩余未Eat的后缀）。
 
-The output is an array of integers
+## 举例走一遍
 
-## Examples
+输入：`[5, 3, 7, 30]`
 
-### Example 1
+- `eater = 5`，`index = 1`。`values[1] = 3 < 5` → `eater = 8`，`index = 2`。
+- `values[2] = 7 < 8` → `eater = 15`，`index = 3`。
+- `values[3] = 30 < 15`？不成立，停止。
+- 返回 `[15] + [30] = [15, 30]`。
 
-#### Input
+输入：`[5, 1, 4]`
 
-```
-4
-5 3 7 30
-```
+- `eater = 5`，`index = 1`。`values[1] = 1 < 5` → `eater = 6`，`index = 2`。
+- `values[2] = 4 < 6` → `eater = 10`，`index = 3`。
+- `index == len`，退出。
+- 返回 `[10]`。
 
-#### Output
+## 复杂度推导
 
-```
-15 30
-```
+- **时间**：每一步要么吃掉一个元素（`index += 1`），要么终止。最多 `n` 步，故 `O(n)`。
+- **空间**：返回的数组最多 `n` 个元素（eater 吞不掉任何元素时），`O(n)`。
 
-#### Explanation
+## 替代方案与权衡
 
-For the array a = [5, 3, 7, 30] , size = 4
+- **每次迭代重新扫描**：不原地更新，直接用新列表重新构造，逻辑等效但更慢（`O(n²)`）。
+- **栈模拟**：通用版本（中意的 eater 向右吃，遇到更大则入栈）可以处理任意起始位置，但本题结构简单，线性扫描已是最优。
 
-- `5` eats `3` to get `[8, 7, 30]`.
-- `8` eats `7` to get `[15, 30]`
-- `15` cannot eat `30` and hence `[15, 30]` is the final output
+## 代码与测试
 
-### Example 2
-
-#### Input
-
-```
-3
-5 1 4
-```
-
-#### Output
-
-```
-10
-```
-
-#### Explanation
-
-For the array `a = [5, 1, 4]` , size = 3
-
-- `5` eats `1` to get `[6, 4]`.
-- `6` eats `4` to get `[10]` which is the final output
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-只跟踪最左元素当前值，依次吞掉右侧严格更小的相邻值；第一次不能吞时结束。
-
-### 正确性说明
-
-循环不变式是 eater 等于原首元素及已吞元素之和，index 指向尚未处理的第一个元素。条件成立时吞食符合规则；条件失败时最左元素无法越过该邻居，过程必然终止，剩余后缀保持不变。
-
-### 复杂度分析
-
-最坏时间 O(n)，返回数组占用 O(n)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 55. Message Encoding](../55-message-encoding/README.md) | [下一题: 57. Rearrange Sentence](../57-rearrange-sentence/README.md) →

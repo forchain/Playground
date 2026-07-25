@@ -1,85 +1,65 @@
 # 4. Remove All Vowels
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-string
+给定一个字符串，清除其中所有的元音字母（大小写均可），返回处理后的字符串。空格和特殊字符保持不变。
 
-## Problem Statement
+样例：`"hello world"` → `"hll wrld"`；`"Programming is fun!"` → `"Prgrmmng s fn!"`。
 
-Write a function that takes a string as input and removes all vowels (both uppercase and lowercase) from it. The output should be the modified string without vowels.
+## 直观理解
 
-## Input & Output
+想象你有一叠信件，每封信上写着一个字符。元音字母像是需要被撕掉的贴纸，其余内容（空格、标点、辅音字母）都要原封不动地保留下来。我们只要逐一检查每封信，碰到元音就跳过，否则收进来——最终按顺序排成一叠新信即可。
 
-### Input Format
+## 关键观察
 
-- A single string containing uppercase and lowercase letters. The string may also include spaces or special characters (which should be kept intact).
+1. **元音判断是常数时间**：`set` 的成员检测平均为 `O(1)`，无论元音集合多小，查找代价几乎可以忽略。
+2. **顺序不变**：题目要求保持非元音字符的相对顺序，这使得单次线性扫描就足够，不需要额外的数据结构来"记住"位置。
+3. **输入规模小**（`|s| ≤ 100`），所以最直接的"遍历 + 过滤"方案已经是最优解，不需要任何优化。
 
-### Input Constraints
+## 算法步骤
 
-- 1 ≤ Length of the string ≤ 100
+1. 将所有元音（大写小写）放入一个 `set`，查询效率最高。
+2. 遍历输入字符串 `s` 的每一个字符 `ch`。
+3. 若 `ch` 不在元音集合中，将其加入结果构建列表。
+4. 用 `''.join()` 将列表合并为最终字符串返回。
 
-### Output Format
+## 举例走一遍
 
-- Return the string with all vowels removed.
+输入：`"hello world"`。
 
-## Examples
+逐字符检查：
+- `'h'` 不在元音集 → 保留
+- `'e'` 在元音集 → 跳过
+- `'l'` 不在元音集 → 保留
+- `'l'` 不在元音集 → 保留
+- `'o'` 在元音集 → 跳过
+- `' '` 不在元音集 → 保留
+- `'w'` 不在元音集 → 保留
+- `'o'` 在元音集 → 跳过
+- `'r'` 不在元音集 → 保留
+- `'l'` 不在元音集 → 保留
+- `'d'` 不在元音集 → 保留
 
-### Example 1
+拼接得 `"hll wrld"`。
 
-#### Input
+## 复杂度推导
 
+- **时间复杂度**：`O(n)`，其中 `n = len(s)`。每个字符恰好访问一次，元音检测为 `O(1)`。
+- **空间复杂度**：`O(n)`，用于存储结果字符串（结果最长可达全部为非元音字符时的 `n` 个字符）。
+
+## 替代方案与权衡
+
+- **列表替换法**（如 `list(s)` + 遍历标记删除）：思路直观但需要显式的循环和索引管理，代码更冗长，且最终仍需 `O(n)` 空间，效果无差异。
+- **正则表达式**（`re.sub`）：`re.sub(r'[aeiouAEIOU]', '', s)` 一行搞定，可读性更强，但引入了正则模块的启动开销，对极短字符串反而可能更慢。
+
+## 代码与测试
+
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
+
+```bash
+python3 -m unittest -v
 ```
-hello world
-```
 
-#### Output
+---
 
-```
-hll wrld
-```
-
-#### Explanation
-
-All vowels (e, o) from "hello world" are removed.
-
-### Example 2
-
-#### Input
-
-```
-Programming is fun!
-```
-
-#### Output
-
-```
-Prgrmmng s fn!
-```
-
-#### Explanation
-
-All vowels (o, a, i, i, u) from "Programming is fun!" are removed.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-用元音集合做常数时间成员判断，只过滤元音，其他字符保持原顺序。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(n)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 3. Sum of Unique Chars](../03-sum-of-unique-chars/README.md) | [下一题: 5. Rotate Array Steps](../05-rotate-array-steps/README.md) →

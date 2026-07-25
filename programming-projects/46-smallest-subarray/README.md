@@ -1,115 +1,69 @@
 # 46. Smallest Subarray
 
-> 难度与建议用时：Hard-1 45 mins
+## 题目
 
-array
+给定数组 A，找出最短子数组的长度，要求该子数组至少包含一个最大值和一个最小值。子数组是数组的连续部分。
 
-sliding window
+样例：`[1,3]` → `2`；`[2]` → `1`；`[1,5,10,7,1,9,4]` → `3`。
 
-## Problem Statement
+## 直观理解
 
-Given an array A, find the size of the smallest subarray such that it contains at least one occurrence of the maximum value of the array and at least one occurrence of the minimum value of the array. A subarray is a contiguous part of the array
+把数组想象成一条赛道，极大值和极小值是两个「检查点」。我们要在赛道中找到最短的一段路程，同时路过这两个检查点。由于两个检查点的位置是固定的，最短路径必然以其中一个检查点为起点、另一个为终点——中间不管怎么绕都不可能更短。
 
-## Input & Output
+扫描数组时，只要知道两个检查点各自最近一次出现的位置，就能立即算出从「更早的那个」到「更晚的那个」的距离，这就是当前能覆盖两个检查点的最短子数组。
 
-### Input Format
+## 关键观察
 
-- The first line is the number of elements in the array
-- The second line contains space-separated array elements
+1. **答案一定以某个极值位置为端点**：最短子数组的左边界或右边界必然对齐极值之一，所以只需关注极值出现的位置。
+2. **最近的一对极值产生当前最短候选**：扫描到位置 i 时，若两个极值最近一次出现的位置都已知，则这两个位置差 +1 就是以 i 为右端点时能覆盖两极值的最短区间。
+3. **线性扫描足以找到全局最优**：每一步都在比较「当前最短」，全局最短必被遍历到。
 
-### Input Constraints
+## 算法步骤
 
-```
-1 <= |A| <= 2000
-```
+1. 求全局最小值 `low` 和最大值 `high`；若相同则整个数组就是答案，返回 `1`。
+2. 初始化 `last_low = last_high = -1`，`answer = len(values)`。
+3. 遍历数组（index, value）：
+   - 遇到 `low` 则更新 `last_low = index`；
+   - 遇到 `high` 则更新 `last_high = index`；
+   - 若两者均已出现，计算 `abs(last_low - last_high) + 1`，取最小值更新 `answer`。
+4. 返回 `answer`。
 
-### Output Format
+## 举例走一遍
 
-The output is an integer which satisfies the required condition
+输入：`[1, 5, 10, 7, 1, 9, 4]`，`low=1`，`high=10`，期望输出 `3`。
 
-## Examples
+| 步骤 | index | value | last_low | last_high | answer |
+|------|-------|-------|----------|-----------|--------|
+| 初始化 | - | - | -1 | -1 | 7 |
+| 1 | 0 | 1 | 0 | - | 1 |
+| 2 | 1 | 5 | 0 | - | 1 |
+| 3 | 2 | 10 | 0 | 2 | 3 |
+| 4 | 3 | 7 | 0 | 2 | 3 |
+| 5 | 4 | 1 | 4 | 2 | 3 |
+| 6 | 5 | 9 | 4 | 2 | 3 |
+| 7 | 6 | 4 | 4 | 2 | 3 |
 
-### Example 1
+`[1,5,10]`（下标 0–2）和 `[1,9,4]`（下标 4–6）长度均为 3，后者以 `low=1` 为右端点。答案为 `3` ✓。
 
-#### Input
+## 复杂度推导
 
-```
-2
-1 3
-```
+- **时间**：`O(n)` — 两次数组遍历（一次求极值，一次扫描），常数因子 2。
+- **空间**：`O(1)` — 只需维护 `last_low`、`last_high`、`answer` 几个整数，不随 n 增长。
 
-#### Output
+## 替代方案与权衡
 
-```
-2
-```
+- **两次扫描（最优）**：先分别记录 min/max，再各用一次遍历从左向右和从右向左收缩窗口，仍为 `O(n)` 时间、`O(1)` 空间，但实现略繁琐。本质上与当前方案等价。
+- **暴力枚举**：枚举所有子数组并检查是否含极值，`O(n³)`，对大数据必然超时。
+- **滑动窗口**：滑动窗口要求窗口内同时满足两条件，需要额外的数据结构维护窗口内极值，实现复杂度高且不保证更快。
 
-#### Explanation
+## 代码与测试
 
-The only choice is to take both elements
-
-### Example 2
-
-#### Input
-
-```
-1
-2
-```
-
-#### Output
-
-```
-1
-```
-
-#### Explanation
-
-The whole array must be taken as it has only one element
-
-### Example 3
-
-#### Input
-
-```
-7
-1 5 10 7 1 9 4
-```
-
-#### Output
-
-```
-3
-```
-
-#### Explanation
-
-Subarray `{1, 5, 10}` has both maximum and minimum value.
-
-### User Task
-
-Your task is to complete the function `minSubarrayLength()` which takes a number of array elements N and an array as input and returns the expected answer. You don't need to read the input as a string, write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-先求全局最小值与最大值，扫描时记录二者最近出现的位置，并用两位置距离更新答案。
-
-### 正确性说明
-
-任何合法子数组至少包含一对最小值和最大值。固定扫描到的位置时，与另一极值最近的位置产生最短候选；所有出现位置都被扫描，故全局最短的一对必被比较。
-
-### 复杂度分析
-
-时间 O(n)，额外空间 O(1)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 45. Balanced Word](../45-balanced-word/README.md) | [下一题: 47. Money Bill Count](../47-money-bill-count/README.md) →

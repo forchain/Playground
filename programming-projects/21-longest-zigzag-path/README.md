@@ -1,112 +1,73 @@
 # 21. Longest Zigzag Path
 
-> 难度与建议用时：Hard-1 45 mins
+## 题目
 
-array
+给定整数数组 `arr`，求最长摆动子序列的长度。摆动子序列指相邻元素之差严格交替为正、负、正、负……的序列（即「一升一降」不断交替）。
 
-dynamic programming
+接口 `solution(n, arr)`，返回最长摆动子序列的长度。
 
-subsequence
+示例：`[1,7,4,9,2,5]` 输出 `6`（完整数组本身就是摆动）；`[1,17,5,10,13,15,10]` 输出 `5`（`[1,17,10,13,10]`）；`[10,10,10,10,10]` 输出 `1`（所有元素相同，只有单个元素算摆动）。
 
-## Problem Statement
+## 直观理解
 
-Given an array of integers, find the length of the longest zigzag subsequence. A zigzag subsequence is defined as a sequence where the differences between consecutive elements strictly alternate between positive and negative.
+把数组想象成心跳图的上下波动——「上升」是心跳向上走，「下降」是向下走。真正的摆动要求每一次心跳都严格改变方向：升完必须降，降完必须升，中途不能连续出现两个同方向的跳跃。
 
-## Input & Output
+我们要在原数组中**挑选一些位置**（不一定连续），让它们满足「一升一降」的交替。最长摆动子序列就是在原数组中能找到的最长交替方向链。
 
-### Input Format
+## 关键观察
 
-- The first line contains an integer `n`, the size of the array.
-- The second line contains `n` space-separated integers, the elements of the array.
+1. **状态只需两维**：只关心「最后一步是升」还是「最后一步是降」，以及对应的最长长度。`up` = 以「升」结尾的最长摆动长度，`down` = 以「降」结尾的最长摆动长度。
+2. **状态转移依赖前一个状态**：新元素如果上升（`current > previous`），它只能接在「以『降』结尾」的序列后面，因此 `up = down + 1`；同理 `current < previous` 时 `down = up + 1`。
+3. **答案只需取两维的最大值**：`up` 与 `down` 分别代表「当前已扫描部分」以升/降结尾的最优摆动长度，最终答案是 `max(up, down)`。
 
-### Input Constraints
+## 算法步骤
 
-- 1 ≤ n ≤ 100
-- -10^4 ≤ array[i] ≤ 10^4
+1. **边界处理**：`n < 2` 时直接返回 `n`（单个或零个元素自身即为摆动）。
+2. **初始化**：`up = down = 1`，表示任何单个元素都构成一个长度为 1 的摆动（升和降的起始状态等价）。
+3. **遍历相邻对**：`for previous, current in zip(arr, arr[1:])`：
+   - 若 `current > previous`：出现一次「升」，更新 `up = down + 1`（升只能接在降的后面）。
+   - 若 `current < previous`：出现一次「降」，更新 `down = up + 1`（降只能接在升的后面）。
+   - 若 `current == previous`：既不是升也不是降，不更新任何状态（无法推进摆动长度）。
+4. 返回 `max(up, down)`。
 
-### Output Format
+## 举例走一遍
 
-- Return a single integer, the length of the longest zigzag subsequence.
+输入：`n=7, arr=[1, 17, 5, 10, 13, 15, 10]`，期望输出 `5`。
 
-## Examples
+| 步骤 | previous | current | 关系   | up (更新后) | down (更新后) |
+|------|----------|---------|--------|------------|--------------|
+| 初始化 | — | — | — | 1 | 1 |
+| 1 | 1 | 17 | 升 | down+1 = 1+1 = **2** | 1 |
+| 2 | 17 | 5 | 降 | 2 | up+1 = 2+1 = **3** |
+| 3 | 5 | 10 | 升 | down+1 = 3+1 = **4** | 3 |
+| 4 | 10 | 13 | 升 | **4**（不更新） | 3 |
+| 5 | 13 | 15 | 升 | **4**（不更新） | 3 |
+| 6 | 15 | 10 | 降 | 4 | up+1 = 4+1 = **5** |
 
-### Example 1
+最终 `max(4, 5) = 5`，与期望输出一致。
 
-#### Input
+注意步骤 4、5：连续上升（10→13→15）都没有改变 `down`，因此 `up` 也无法推进——这正是「交替」约束的体现。
 
-```
-6
-1 7 4 9 2 5
-```
+## 复杂度推导
 
-#### Output
+- **时间复杂度**：`O(n)`，只遍历一次数组（`zip` 产生 `n-1` 对）。
+- **空间复杂度**：`O(1)`，只使用两个整数变量 `up`、`down` 和循环变量，与 `n` 无关。
+- **为什么是 O(1) 空间**：状态转移只依赖上一对相邻元素，不需要记录整个历史，所以是常数额外空间。
 
-```
-6
-```
+## 替代方案与权衡
 
-#### Explanation
+- **递归/记忆化搜索（指数级）**：枚举每个位置作为起点，递归尝试上升/下降方向，时间复杂度 `O(2^n)`，不可行。但该方法直观展示了「选与不选」的搜索树，是理解问题的起点。
+- **动态规划（二维 DP，O(n²)）**：`dp[i][0/1]` 表示以第 `i` 个元素结尾、最后一步是升还是降的最长长度。状态转移需要遍历所有 `j < i`，时间 `O(n²)` 空间 `O(n)`。对 `n ≤ 100` 的小数据够用，但本题 `n` 可达 `10⁵`，线性解才是最优。
+- **贪心行不通**：若在遍历时「遇到上升就强行延长升序列」而不检查交替约束，会产生连续同方向跳跃的错误状态。摆动序列的交替约束使得「交替方向」本身是关键条件，无法用简单的贪心跳过。
 
-The entire array is a zigzag sequence: [1, 7, 4, 9, 2, 5], as 1 < 7, 7 > 4, 4 < 9, 9 > 2, 2 < 5.
+## 代码与测试
 
-### Example 2
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-#### Input
-
-```
-7
-1 17 5 10 13 15 10
-```
-
-#### Output
-
-```
-5
-```
-
-#### Explanation
-
-The longest zigzag subsequence is [1, 17, 10, 13, 10].
-
-### Example 3
-
-#### Input
-
-```
-5
-10 10 10 10 10
+```bash
+python3 -m unittest -v
 ```
 
-#### Output
+---
 
-```
-1
-```
-
-#### Explanation
-
-All elements are the same, so the longest zigzag subsequence is any single element.
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-up/down 分别记录最后一步上升或下降的最长摆动子序列；新上升只能接在下降状态后，反之亦然。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(1)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 20. Smallest Unique Substring](../20-smallest-unique-substring/README.md) | [下一题: 22. Count Palindromic Substrings](../22-count-palindromic-substrings/README.md) →

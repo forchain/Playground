@@ -1,108 +1,63 @@
 # 20. Smallest Unique Substring
 
-> 难度与建议用时：Hard-1 30 mins
+## 题目
 
-string
+给定字符串 `s`，求最短子串长度，使其恰好包含 `s` 中全部不同字符。
 
-sliding window
+样例：`abcaacbb` 输出 `3`（子串 `abc`）；`aaa` 输出 `1`（子串 `a`）；`abcdef` 输出 `6`。
 
-two pointer
+## 直观理解
 
-## Problem Statement
+把字符串想象成一条传送带，字符是依次到来的货物，而我们需要收集一套完整的「卡片册」（所有不同字符各一张）。右指针负责不断拾取新货物，直到册子集齐；随后左指针不断丢掉最左边的货物，只要册子还完整就继续丢——找到能保持册子完整的最短窗口。
 
-You are given a string `s`. Your task is to find the length of the smallest substring of `s` that contains all the unique characters in `s`.
+## 关键观察
 
-## Input & Output
+1. **目标集合固定**：所需字符集合就是 `s` 去重后的结果，大小记为 `k = len(set(s))`。
+2. **窗口合法性条件**：`formed == required` 时，当前窗口 `[left, right]` 已包含全部 `k` 种字符，是合法候选。
+3. **收缩的单调性**：一旦 `formed == required` 成立，左指针右移只会让 `formed` 减小或不变，**永远不会重新变成 `required`**——除非右指针继续向右扩展。因此每个字符最多只会被移入、移出窗口各一次。
 
-### Input Format
+## 算法步骤
 
-A single string `s` containing lowercase alphabets `a-z`.
+1. 初始化 `required = len(set(s))`，计数器字典 `counts`，已收集字符数 `formed = 0`，左指针 `left = 0`，答案 `best = len(s) + 1`。
+2. 从左到右扩展右指针 `right`：
+   - 将 `s[right]` 加入窗口，`counts` 加一；若该字符计数从 0 变为 1，说明新收集到一种字符，`formed` 加一。
+   - 当 `formed == required` 时，窗口已包含全部字符，尝试收缩左指针：不断右移 `left`，每移一步更新 `best = min(best, right - left + 1)`，并在该字符计数降为 0 时将 `formed` 减一，直至窗口不再合法。
+3. 返回 `best`（若未找到合法窗口则为初始值 `len(s) + 1`）。
 
-### Input Constraints
+## 举例走一遍
 
-- 1 ≤ |s| ≤ 10^3 (where |s| is the length of the string)
-- The string consists of only lowercase English letters.
+输入：`s = "abcaacbb"`，`required = 3`（a, b, c）。
 
-### Output Format
+| right | ch | counts 更新        | formed | left 收缩过程                              | best |
+|-------|----|-------------------|--------|----------------------------------------|------|
+| 0     | a  | a:1               | 1      | —                                     | —    |
+| 1     | b  | a:1, b:1           | 2      | —                                     | —    |
+| 2     | c  | a:1, b:1, c:1      | 3      | left=0 → a 计数降 1（不为 0），left=1  → best=3 | 3 |
+| 3     | a  | a:2, b:1, c:1      | 3      | left=1 → a 计数降 1（不为 0），left=2  → best=3 | 3 |
+| 4     | a  | a:3, b:1, c:1      | 3      | left=2 → a 计数降 1（不为 0），left=3  → best=3 | 3 |
+| 5     | c  | a:3, b:1, c:2      | 3      | left=3 → c 计数降 1（不为 0），left=4  → best=3 | 3 |
+| 6     | b  | a:3, b:2, c:2      | 3      | left=4 → a 计数降 1（不为 0），left=5  → best=3 | 3 |
+| 7     | b  | a:3, b:3, c:2      | 3      | left=5 → a 计数降 1（不为 0），left=6  → best=3 | 3 |
 
-Return the length of the smallest substring of `s` that contains all unique characters.
+返回 `3` ✓。
 
-## Examples
+## 复杂度推导
 
-### Example 1
+每个字符恰被右指针扫过 1 次、左指针最多移出 1 次，时间 `O(n)`。`counts` 字典至多存 `k ≤ n` 个键值对，空间 `O(k)`。
 
-#### Input
+## 替代方案与权衡
 
-```
-abcaacbb
-```
+- **暴力枚举所有子串**：枚举 `O(n²)` 个子串并检查是否包含全部字符，复杂度 `O(n³)`，对 `n=10³` 仍勉强可跑，但无法扩展到更大数据。
+- **固定起点扩展终点**：对每个左起点依次扩张找最短合法窗口，与滑动窗口思想等价，但少了收缩阶段的不必要的重复扩展，开销更大。
 
-#### Output
+## 代码与测试
 
-```
-3
-```
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
-#### Explanation
-
-The unique characters in the string are `a, b, c`. The smallest substring that contains all these is `abc`, which has a length of `3`.
-
-### Example 2
-
-#### Input
-
-```
-aaa
-```
-
-#### Output
-
-```
-1
+```bash
+python3 -m unittest -v
 ```
 
-#### Explanation
+---
 
-The only unique character in the string is `a`. The smallest substring containing `a` is `a` itself, with a length of `1`.
-
-### Example 3
-
-#### Input
-
-```
-abcdef
-```
-
-#### Output
-
-```
-6
-```
-
-#### Explanation
-
-All characters in the string are unique and already present in the same substring. Hence the length is `6`.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-目标字符集合是整串的去重集合。右边界扩张至全部覆盖，再持续收缩左边界以得到最短窗口。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n)`
-- 空间复杂度：`O(k)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 19. Longest Prefix Match](../19-longest-prefix-match/README.md) | [下一题: 21. Longest Zigzag Path](../21-longest-zigzag-path/README.md) →

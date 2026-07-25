@@ -1,9 +1,12 @@
 async def solution(country_index, getCountry, getStates):
-    """平台函数以参数注入，便于独立运行和测试。"""
+    # The two injected coroutines form a sequential dependency chain:
+    # country index -> country name -> list of states. Any failure in
+    # either step is reported using the problem's single error format.
     try:
-        country = await getCountry(country_index)
-        states = await getStates(country)
-    except Exception:
+        country = await getCountry(country_index)  # resolve index to country name
+        states = await getStates(country)          # resolve country name to state list
+    except Exception:  # covers invalid index or missing country mapping
         return f"ind = {country_index} invalid"
-    # max 在相同人口时稳定返回列表中最先出现的州。
+    # Python's max is stable: if several states share the same population,
+    # the one that appears earliest in the list is returned.
     return max(states, key=lambda state: state["population"])["name"]

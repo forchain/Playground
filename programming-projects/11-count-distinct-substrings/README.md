@@ -1,88 +1,76 @@
 # 11. Count Distinct Substrings
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-string
+给定一个字符串 `s`（1 ≤ |s| ≤ 100，仅含小写字母），统计 `s` 中所有**不同**非空子串的数量。子串指字符串中连续的一段字符。接口 `solution(s)`。
 
-substring
+样例：`"abc"` 输出 `6`；`"aaa"` 输出 `3`。
 
-## Problem Statement
+## 直观理解
 
-Given a string `s`, your task is to count the number of distinct substrings of `s`. A substring is defined as a contiguous sequence of characters within a string. The empty substring is not considered.
+把字符串想象成一条排列好的多米诺骨牌。要统计所有不同的「连续骨牌段」，一个很直接的办法是：**把每一种可能的取法都写下来，写到一个黑板上，让黑板自动帮我们去重**。Set（集合）正好就是这样一块自带「去重魔法」的黑板——放进什么它都照单全收，但相同的元素只保留一份，最后数一数黑板上剩多少条就够了。
 
-## Input & Output
+## 关键观察
 
-### Input Format
+1. **子串数量有上界**：长度为 `n` 的字符串共有 `n·(n+1)/2` 个非空子串，这是所有「起点 × 终点」组合的总数。答案一定不超过这个数字。
+2. **枚举所有区间是可行的**：`n ≤ 100` 很小，双层循环枚举所有 `(i, j)` 区间（`0 ≤ i < j ≤ n`）完全够用，总次数只有约 5000 次。
+3. **Set 自动去重**：把每个子串扔进 Set，重复的自动被忽略，最后 Set 的 size 就是答案——无需任何额外逻辑。
 
-- A single string `s`.
+## 算法步骤
 
-### Input Constraints
+1. 初始化一个空集合 `seen`。
+2. 两层循环枚举所有起点 `i`（`0` 到 `n-1`）和终点 `j`（`i+1` 到 `n`）：
+   - `sub = s[i:j]`，切片取出子串；
+   - 将 `sub` 加入 `seen`。
+3. 循环结束后返回 `len(seen)`。
 
-- 1 ≤ |s| ≤ 100
-- `s` consists of lowercase English letters only.
+## 举例走一遍
 
-### Output Format
+输入：`s = "abc"`
 
-- An integer representing the number of distinct substrings of `s`.
+| 起点 `i` | 终点 `j` | 子串 `s[i:j]` | 加入 Set |
+|---------|---------|--------------|---------|
+| 0 | 1 | `"a"` | `{"a"}` |
+| 0 | 2 | `"ab"` | `{"a","ab"}` |
+| 0 | 3 | `"abc"` | `{"a","ab","abc"}` |
+| 1 | 2 | `"b"` | `{"a","ab","abc","b"}` |
+| 1 | 3 | `"bc"` | `{"a","ab","abc","b","bc"}` |
+| 2 | 3 | `"c"` | `{"a","ab","abc","b","bc","c"}` |
 
-## Examples
+共 6 个不同子串，返回 `6` ✓。
 
-### Example 1
+输入：`s = "aaa"`
 
-#### Input
+| 起点 `i` | 终点 `j` | 子串 `s[i:j]` | 加入 Set |
+|---------|---------|--------------|---------|
+| 0 | 1 | `"a"` | `{"a"}` |
+| 0 | 2 | `"aa"` | `{"a","aa"}` |
+| 0 | 3 | `"aaa"` | `{"a","aa","aaa"}` |
+| 1 | 2 | `"a"` | 已在 Set 中 |
+| 1 | 3 | `"aa"` | 已在 Set 中 |
+| 2 | 3 | `"a"` | 已在 Set 中 |
 
+去重后 Set 中仍有 3 个元素，返回 `3` ✓。
+
+## 复杂度推导
+
+- **时间复杂度**：`O(n²)` 次子串生成，每次切片 `s[i:j]` 最坏需要 `O(j-i)` 时间复制字符，总代价为 `∑_{i=0}^{n-1} ∑_{j=i+1}^{n} (j-i) = O(n³)`。但当 `n ≤ 100` 时这完全在可接受范围内。
+- **空间复杂度**：Set 最多存 `n·(n+1)/2` 个子串，每个子串平均长度 `O(n)`，最坏 `O(n³)` 字符空间。这也是为何题目把 `n` 限制在 100 以内的原因——暴力法的空间代价随 `n` 立方增长。
+
+## 替代方案与权衡
+
+- **后缀数组 / 后缀 Trie**：对 `n` 很大时（千级、万级）必须用线性或准线性算法。思路是把每个后缀排序，在相邻后缀的公共前缀上累计贡献。实现复杂，适用于竞赛级题目。
+- **后缀自动机（SAM）**：最强武器，能在 `O(n)` 时间内解决，代价是实现难度高。本题的 `n ≤ 100` 完全不需要这种杀牛刀。
+- **双重循环 + HashSet（本题采用）**：代码最简洁，思路最直接。在约束 `n ≤ 100` 下，这是最合适的选择——牺牲一些渐近复杂度，换来零实现的可靠度。
+
+## 代码与测试
+
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
+
+```bash
+python3 -m unittest -v
 ```
-abc
-```
 
-#### Output
+---
 
-```
-6
-```
-
-#### Explanation
-
-The distinct substrings of "abc" are: "a", "b", "c", "ab", "bc", "abc". Total = 6.
-
-### Example 2
-
-#### Input
-
-```
-aaa
-```
-
-#### Output
-
-```
-3
-```
-
-#### Explanation
-
-The distinct substrings of "aaa" are: "a", "aa", "aaa". Total = 3.
-
-## User Task
-
-Your task is to complete the function solution() and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-枚举所有非空区间，把对应子串放入集合去重，最后返回集合大小。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(n^3)，包含切片成本`
-- 空间复杂度：`O(n^3)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 10. Max Product Subarray](../10-max-product-subarray/README.md) | [下一题: 12. Find Majority Element](../12-find-majority-element/README.md) →

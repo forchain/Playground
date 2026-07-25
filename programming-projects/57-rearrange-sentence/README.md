@@ -1,106 +1,67 @@
 # 57. Rearrange Sentence
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-string
+给定一个由空格分隔的单词序列，每个单词中嵌有一个唯一数字（1-9），表示该词在结果句子中的位置。数字仅起位置标记作用，提取后需删除。返回按位置数字排序重组后的句子。
 
-sorting
+接口：`solution(sentence: str) -> str`
 
-## Problem Statement
+样例：`is2 Thi1s T4est 3a` → `This is a Test`；`is3 Cri1stiano 4the Rona2ldo 5best` → `Cristiano Ronaldo is the best`。
 
-Given a sentence with numbers representing a word's location embedded within each word of given sentence, return the sorted sentence according to the numbers in each word.
+## 直观理解
 
-## Input & Output
+把每个单词想象成一张"座位卡"，卡片上印着座位号（数字）和姓名（字母）。我们需要做的是：收走所有卡片，按座位号从小到大排好，再把座位号撕掉，最后把名字用空格连起来。
 
-### Input Format
+座位号只出现在每个单词中一次，且保证 1 到 k 连续不间断——所以这就是一道"提取键、排序、还原"的三步走问题。
 
-The first and only line of input is a string
+## 关键观察
 
-### Input Constraints
+1. **数字即键**：每个单词中的数字就是该词在输出中的 1-based 位置，数字本身与字母部分正交。
+2. **位置连续**：题目保证了数字是 1 到 k 的一个排列，不缺不漏，直接排序即可恢复顺序。
+3. **线性提取**：提取数字和清除数字都只扫描一次字符，总成本与字符总数线性相关。
 
-Only integers between 1 and 9 will be present in the string
+## 算法步骤
 
-### Output Format
+1. **分割**：按空格 split 得到单词列表。
+2. **提取 (position, clean_word)**：对每个单词扫一遍字符，数字记录为 position，非数字字符保留为 clean_word。
+3. **排序**：按 position 从小到大排序。
+4. **拼接**：取 clean_word 用空格 join，即为结果。
 
-The output will be a string
+## 举例走一遍
 
-## Examples
+输入：`"is2 Thi1s T4est 3a"`
 
-### Example 1
+| 单词 | 提取数字 | 清除数字后 |
+|------|---------|-----------|
+| is2  | 2       | is        |
+| Thi1s| 1       | This      |
+| T4est| 4       | Test      |
+| 3a   | 3       | a         |
 
-#### Input
+按 position 排序：`[(1,This),(2,is),(3,a),(4,Test)]`
 
-```
-is2 Thi1s T4est 3a
-```
+拼接：`"This is a Test"`。
 
-#### Output
+## 复杂度推导
 
-```
-This is a Test
-```
+- **提取阶段**：每个字符恰好处理一次，设总字符数为 n，时间 O(n)，空间 O(n) 用于存放 placed 列表。
+- **排序阶段**：k 个单词排序，时间 O(k log k)，空间 O(k)。
+- **总时间**：O(n + k log k)。由于 n 与 k 同阶（每个词至少一个字符），可近似为 O(n)。
+- **总空间**：O(n)（输入本身 + placed 列表）。
 
-#### Explanation
+## 替代方案与权衡
 
-- the word `is2` contains 2 - so the word `is` location is `2`
-- the word `Thi1s` contains 1 - so the word `This` location is `1`
-- the word `T4est` contains 4 - so the word `Test` location is `4`
-- the word `3a` contain 3 - so the word `a` location is `3`
+- **希尔排序 / 插入排序**：对极小数据（k ≤ 5）更简单，但渐近复杂度更高。本题数据规模不确定，Python 内置 Timsort 是稳妥选择。
+- **稳定排序保证**：若算法依赖相同 position 时的相对顺序，可用 `sorted(..., key=itemgetter(0))`（Python sort 天然稳定，但本题 position 不重复，无影响）。
 
-so when we rearrange we get output :
+## 代码与测试
 
-```
-This is a Test
-```
-
-### Example 2
-
-#### Input
-
-```
-is3 Cri1stiano 4the Rona2ldo 5best
-```
-
-#### Output
-
-```
-Cristiano Ronaldo is the best
-```
-
-#### Explanation
-
-- word `is3` contains number `3`, so its location in output string is `3`.
-- word `Cri1stiano` contains number `1`, so its location in output string is `1`.
-- word `4the` contains number `4`, so its location in output string is `4`.
-- word `Rona2ldo` contains number `2`, so its location in output string is `2`.
-- word `5best` contains number `5`, so its location in output string is `5`
-
-so the output is, `Cristiano Ronaldo is the best`
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-从每个词提取唯一位置数字，删除数字后按位置排序并连接。
-
-### 正确性说明
-
-数字就是该词在结果中的一基位置；排序使位置 1 到 k 依次排列，而过滤仅删除位置标记、不改变其余字符，所以结果恰是要求的句子。
-
-### 复杂度分析
-
-设总字符数 n、词数 k，时间 O(n+k log k)，空间 O(n)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 56. Eat the Number](../56-eat-the-number/README.md) | [下一题: 58. Column with Maximum Sum](../58-column-with-maximum-sum/README.md) →

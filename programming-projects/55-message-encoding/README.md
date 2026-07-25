@@ -1,102 +1,70 @@
 # 55. Message Encoding
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-string
+给定一个字符串 `message`，按以下步骤进行编码：
 
-## Problem Statement
+1. 消息长度必须恰好为 9 个字符且全为小写字母，否则编码为 `invalid`。
+2. 将字符串均分为三段，每段 3 个字符：`part_1` 为前 3 个，`part_2` 为中间 3 个，`part_3` 为后 3 个。
+3. 将第 1、3 个字符转换为对应数字（a=1, b=2, …, z=26）。
+4. 将第 4、5、6 个字符原地反转（`abc` → `cba`）。
+5. 将第 7、8、9 个字符替换为字母表中的下一个字母（a→b, z→a）。
+6. 返回 `part_3 + part_1 + part_2`。
 
-You are given a string `message` which needs to be encoded based on the following steps:
+## 直观理解
 
-1. The length of the message to be encoded must be **exactly** 9 characters and all the characters must be lowercase letters. If either of these conditions are not met, the message must be encoded to `invalid`
-2. The string must be divided into three parts, of three characters each. The first part `part_1` is the first three characters, `part_2` is the next three characters, `part_3` is the last three characters. These parts will be used in a later step.
-3. The first and the third letter must be converted to the corresponding number (a = 1, b = 2, c = 3...z = 26 etc)
-4. Reverse the fourth, fifth and sixth characters of the original message ('abc' will be converted to 'cba')
-5. Replace the seventh, eighth and ninth letter of the original string with the next letter of the alphabet (a -> b, b -> c, z -> a)
-6. Return the string in the following order: `part_3` + `part_1` + `part_2`
+把字符串想象成一张填写好的**三联收据**：左侧存根、中间副本、右侧正本，三格各 3 个字符。编码过程就是在每格上独立盖章——数字印在角上、反转是中间的对称操作、字母进位是右上角的循环替换，最后**打乱顺序装订**输出。验证合法就是检查这张收据格式是否规范（9 个小写字母），不合格直接打回。
 
-## Input & Output
+## 关键观察
 
-### Input Format
+1. **固定长度、顺序操作**：输入恒为 9 字符，每步只涉及固定下标的切片或字符替换，无递归、无搜索，时间复杂度为常数级。
+2. **字符变换规则独立**：三段变换（数字替换、反转、字母循环）各自由对应下标决定，互不干扰，合并顺序只需最后一步处理。
+3. **字母循环是模 26 运算**：`chr((ord(c) - 97 + 1) % 26 + 97)` 实现了 a→b、z→a 的环形进位，是唯一需要小心处理的边界。
 
-The first line contains a string
+## 算法步骤
 
-### Output Format
+1. **合法性检查**：`len(message) != 9 or not message.isalpha() or not message.islower()`，任一不满足直接返回 `'invalid'`。
+2. **第一段（数字替换）**：`first = f'{ord(message[0])-96}{message[1]}{ord(message[2])-96}'`，将第 1、3 位转数字，第 2 位保留原字母。
+3. **第二段（反转）**：`second = message[3:6][::-1]`，直接对 4-6 位切片反转。
+4. **第三段（字母循环）**：对 `message[6:]` 的每个字符执行 `chr((ord(c) - 97 + 1) % 26 + 97)`。
+5. **拼接返回**：`return third + first + second`。
 
-A single string
+## 举例走一遍
 
-## Examples
+输入：`message = "moirarose"`
 
-### Example 1
+**Step 1**：长度 9、全小写 → 通过验证。
 
-#### Input
+**Step 2**：`part_1 = "moi"`，`part_2 = "rar"`，`part_3 = "ose"`。
 
-```
-moirarose
-```
+**Step 3**：`first = f'{ord('m')-96}{'o'}{ord('i')-96}' = '13o9'`。
 
-#### Output
+**Step 4**：`second = "rar"[::-1] = "rar"`（中心段对称，反转不变）。
 
-```
-ptf13o9rar
-```
+**Step 5**：`third = ['p','t','f']`（o→p, s→t, e→f）。
 
-#### Explanation
+**Step 6**：`return "ptf" + "13o9" + "rar" = "ptf13o9rar"` ✓。
 
-We start with Step 1: The message contains exactly nine characters and has only lowercase characters so the message is valid
+## 复杂度推导
 
-Step 2: The string is divided into 3 parts: `moi`, `rar`, `ose`
+- 输入长度固定为 9，所有切片和字符操作均为 O(1)。
+- 整体时间复杂度 O(1)，空间复杂度 O(1)（仅用到若干固定长度字符串）。
+- 若推广到长度为 3n 的输入，则为 O(n) 时间和 O(n) 空间。
 
-Step 3: The first and the third letter must be converted to the corresponding letter: `m=13`, `i=9`, so the string is `13o9rarose`
+## 替代方案与权衡
 
-Step 4: Reverse the fourth, fifth and sixth characters of the original message: `rar` gets reversed to `rar`, so the string now is, `1309rarrose`
+- **正则预处理验证**：用正则 `^[a-z]{9}$` 替代三次 `is*` 检查，代码更紧凑但等效，本题场景无必要。
+- **逐一手动映射**：对每个位置写 `if/else` 分支，逻辑清晰但冗长；当前用切片+ASCII 算术更简洁。
+- **Unicode 码点直接运算**：用 `ord(c) - ord('a')` 替代硬编码 `97`，可读性略好，但本质相同。
 
-Step 5: Replace the seventh, eighth and ninth letter with the next letter of the alphabet. `ose` gets replaced with `ptf`
+## 代码与测试
 
-Step 6: Return the string in the following order: `part_3` + `part_1` + `part_2`: part3 is `ptf`, part_2 is `13o9`, part_1 is `rar`. The string to be returned is `ptf13o9rar`
-
-### Example 2
-
-#### Input
-
-```
-AlexisRose
-```
-
-#### Output
-
-```
-invalid
-```
-
-#### Explanation
-
-The message contains uppercase characters.
-
-## User Task
-
-Your task is to complete the function `solution()` which takes a string `message` and returns the expected answer. You don't need to read the input as a string, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-先严格校验九个小写字母，再独立变换三段，最后按第三段、第一段、第二段拼接。
-
-### 正确性说明
-
-三段切片覆盖原串各三个字符。实现分别执行题目第 3、4、5 步规定的映射，最终连接顺序执行第 6 步，因此输出与编码定义一致；不合法输入在第一步直接返回 invalid。
-
-### 复杂度分析
-
-固定长度输入下为 O(1) 时间和空间；一般化表示为 O(n)。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 54. Number String](../54-number-string/README.md) | [下一题: 56. Eat the number](../56-eat-the-number/README.md) →

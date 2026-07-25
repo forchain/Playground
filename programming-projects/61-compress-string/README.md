@@ -1,95 +1,62 @@
 # 61. Compress String
 
-> 难度与建议用时：Medium-1 30 mins
+## 题目
 
-string
+给定只含小写字母的字符串 `chars`，按字符出现顺序压缩：单个出现输出字符本身，重复 n 次输出 `字符+数字n`。返回压缩后的字符串。
 
-## Problem Statement
+示例：`"ahaee"` → `"a2he2"`；`"a"` → `"a"`。
 
-You are given a string of characters `chars`. This string needs to be compressed based on the following rules:
+## 直观理解
 
-1. If the number of times a character repeats in a string is 1, then the resultant string must contain the character itself.
-2. If the number of times a character `x` is repeated is `n`, then the resultant string should contain `xn`
+把字符串想象成排队的人群，相同的字符是一群穿同色衣服的人。每经过一个换岗点，就记下「这件衣服出现了几次」——出现一次的直接放行，出现多次的要把「颜色+人数」一起登记。用字典按首次遇到的顺序记录每种衣服的总数，就能按题目要求依次输出。
 
-The order of characters in the resultant string must match the order in which they appear in the input string.
+## 关键观察
 
-## Input & Output
+1. **字典保持插入顺序**：Python 3.7+ 的 dict 按首次 key 插入顺序迭代，正好符合题目「按字符出现顺序输出」的要求。
+2. **单次遍历**：扫一遍字符串即可建好频次表，无需两两比较或额外排序。
+3. **规则二选一**：对每个字符，只存在「出现1次」或「出现≥2次」两种输出形式，互斥且覆盖所有情况。
 
-### Input Format
+## 算法步骤
 
-The first and only line of input is a string
+1. 初始化空字典 `counts`。
+2. 遍历 `chars`，对每个字符 `c`，在 `counts` 中累计出现次数。
+3. 遍历 `counts`（按首次出现顺序），对每个字符：
+   - 若 `counts[c] == 1`：输出 `c`；
+   - 若 `counts[c] >= 2`：输出 `c + str(counts[c])`。
+4. 将所有片段拼接并返回。
 
-### Input Constraints
+## 举例走一遍
 
-- The string only has lowercase alphabets.
-- The string contains at least 1 character.
+输入：`"ahaee"`
 
-### Output Format
+| 步骤 | 字符 | counts 更新 | 输出片段 |
+|------|------|------------|---------|
+| 1 | a | `{'a':1}` | — |
+| 2 | h | `{'a':1,'h':1}` | — |
+| 3 | a | `{'a':2,'h':1}` | — |
+| 4 | e | `{'a':2,'h':1,'e':1}` | — |
+| 5 | e | `{'a':2,'h':1,'e':2}` | — |
 
-- A string is returned as the output
+遍历 counts：`'a'→2` → `"a2"`，`'h'→1` → `"h"`，`'e'→2` → `"e2"`。拼接得 `"a2he2"`。
 
-## Examples
+## 复杂度推导
 
-### Example 1
+- **时间**：遍历输入字符串 O(n) + 遍历字典 O(k)，其中 k 为不同字符数，k ≤ n。总计 O(n)。
+- **空间**：字典最多存 k 个条目，k ≤ n，故 O(k)，最坏 O(n)。
 
-#### Input
+## 替代方案与权衡
 
-```
-ahaee
-```
+- **双指针（原地压缩）**：在数组上原地操作，空间 O(1)，但代码复杂，本题只需返回新字符串，单遍字典更简洁。
+- **itertools.groupby**：用 `groupby` 聚合连续相同字符，适合流式场景；但字典方案不要求字符连续，更通用。
 
-#### Output
+## 代码与测试
 
-```
-a2he2
-```
-
-#### Explanation
-
-`a` occurs twice, `h` occurs once and `e` occurs twice.
-
-### Example 2
-
-#### Input
-
-```
-a
-```
-
-#### Output
-
-```
-a
-```
-
-#### Explanation
-
-`a` occurs only once.
-
-## User Task
-
-Your task is to complete the function `solution()` which returns the expected answer. You don't need to read the input, just write code within the function block directly.
-
----
-
-## Python 解法
-
-### 解题思路
-
-先统计全串频次；利用字典的插入顺序按字符首次出现顺序生成字符及可选计数。
-
-### 正确性说明
-
-计数表准确记录每个字符总出现次数，且键顺序等于首次出现顺序。生成阶段对次数 1 和大于 1 分别执行题目两条规则，所以结果完整且顺序正确。
-
-### 复杂度分析
-
-时间 O(n)，空间 O(k)，k 为不同字符数。
-
-### 样例测试说明
-
-`test_solution.py` 使用 Python 标准库 `unittest` 覆盖原题全部样例。可在本目录运行：
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
 
 ```bash
 python3 -m unittest -v
 ```
+
+---
+
+← [上一题: 60. Valid Coupon](../60-valid-coupon/README.md) | [下一题: 62. Evaluate Group of Parentheses](../62-evaluate-group-of-parentheses/README.md) →

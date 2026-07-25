@@ -1,93 +1,81 @@
-# 9. Max XOR Subarray
+# 9. Max Xor Subarray
 
-> 难度与建议用时：Medium-2 30 mins
+## 题目
 
-array
+给定整数数组，求任意子数组的异或最大值，返回该最大值。
 
-xor
+接口 `solution(n, arr)`，返回整数。
 
-subarray
+示例：`[1,2,3,4]` 输出 `7`（子数组 `[3,4]`）；`[8,1,2,12,7]` 输出 `15`（子数组 `[8,7]`）。
 
-## Problem Statement
+## 直观理解
 
-Given an array of integers, find the maximum XOR value of any subarray of the array.
+异或的本质是「比特位不相等才记 1」。要找「最大」的异或结果，就是让结果的每个比特位尽量为 1。子数组异或等于两端前缀异或之异或——所以当我们已知当前前缀 `P`，只要在所有历史前缀中找到一个 `Q`，使得 `P ^ Q` 的二进制表示最高位尽量多为 1。这就是 Trie 的用武之地：把历史前缀的二进制位压进一棵按比特分支的树，每次查询时尽量走「与当前比特相反」的路径——这样异或出来的那位就是 1。
 
-## Input & Output
+## 关键观察
 
-### Input Format
+1. **子数组异或 = 前缀异或之异或**：`arr[l]^...^arr[r] = pref[r] ^ pref[l-1]`（约定 `pref[-1]=0`）。所以子数组异或的最大值等价于「在所有历史前缀中找两个，使它们的异或最大」。
+2. **逐位贪心**：要在二进制下使异或最大，从高位到低位尽量选「相反比特」——高位的一个 1 胜过低位的所有 1。Trie 能高效地实现这种贪心查询。
+3. **需包含「从零开始」的子数组**：空前缀 `0`（对应子数组从下标 0 开始）必须先插入 Trie，否则会漏掉这类答案。
 
-- The first line contains an integer `n`, the size of the array.
-- The second line contains `n` integers, the elements of the array.
+## 算法步骤
 
-### Input Constraints
+1. **初始化**：创建二叉 Trie（每位两个子节点，分别代表比特 0 和 1）。将前缀异或 `0` 插入 Trie（表示空前缀）。
+2. **遍历数组**：对每个元素 `value`（从左到右）：
+   - `prefix ^= value`（更新到当前位置的前缀异或）。
+   - 调用 `best_xor(prefix)`：在 Trie 中搜索与 `prefix` 异或最大的已有前缀，返回最大值 `candidate`。
+   - `answer = max(answer, candidate)` 更新全局最优。
+   - `insert(prefix)` 将当前前缀插入 Trie，供后续查询使用。
+3. 遍历结束返回 `answer`。
 
-- 1 ≤ n ≤ 100,000
-- -10^9 ≤ array[i] ≤ 10^9
+### best_xor(value) 查询步骤
 
-### Output Format
+从最高位（第 31 位）到最低位（第 0 位）逐位处理：
+- 取当前位 `b = (value >> bit) & 1`。
+- 优先走 `b ^ 1`（相反比特）的子节点——这条路会让异或结果当前位为 1。
+- 若存在该子节点：结果位 `answer |= 1 << bit`，并移动到该子节点；否则被迫走 `b` 子节点。
 
-- Return a single integer, the maximum XOR value of any subarray.
+## 举例走一遍
 
-## Examples
+输入：`n=5, arr=[8, 1, 2, 12, 7]`，期望输出 `15`。
 
-### Example 1
+**Step 1**：`prefix=0`，插入 Trie。`answer=0`。
 
-#### Input
+**Step 2**：遍历各元素：
 
+| 步骤 | `value` | 更新后 `prefix` | `best_xor(prefix)` | `answer` 更新 |
+|------|---------|----------------|--------------------|--------------|
+| 1 | 8 | `0^8=8` | 查询 Trie（现有 0）→ `8^0=8` | `max(0,8)=8` |
+| 2 | 1 | `8^1=9` | 查询 Trie（现有 0,8）→ `9^8=1`（走相同比特路径被迫）或 `9^0=9` → 最大 `9` | `max(8,9)=9` |
+| 3 | 2 | `9^2=11` | Trie 中 `11^...` 的最大异或 → `11^8=3`，`11^0=11`，`11^9=2` → 最大 `11` | `max(9,11)=11` |
+| 4 | 12 | `11^12=7` | Trie 中 `7^...` 的最大异或 → `7^0=7`，`7^8=15` → 最大 `15` | `max(11,15)=15` |
+| 5 | 7 | `7^7=0` | 查询 Trie → `0^0=0`，`0^8=8`，`0^9=1`，`0^11=11` → 最大 `11` | `max(15,11)=15` |
+
+**最终 `answer=15`**，对应子数组 `[8,7]`（前缀异或 8 与前缀异或 0 的异或）。验证：`8 ^ 7 = 15` ✓。
+
+## 复杂度推导
+
+- **时间复杂度**：`O(n)`。
+  - 每次循环做一次 `insert`（32 位，每位 O(1)）和一次 `best_xor`（同样 32 位）。
+  - 总操作数 = `2 * 32 * n = O(n)`，常数因子 64。
+- **空间复杂度**：`O(n)`。
+  - 最坏情况下每个前缀都不同，插入 n 个前缀、每个前缀 32 位，共 `O(n)` 个节点。
+  - 实际空间与数组内容相关：相同前缀会复用节点。
+
+## 替代方案与权衡
+
+- **暴力枚举所有子数组**：`O(n²)` 时间，先算每个子数组异或再取最大。对 n=10⁵ 完全不可行。Trie 方法将两两比较优化为按比特贪心，将问题从 `O(n²)` 降至 `O(n)`。
+- **哈希表记录前缀出现次数**：记录每个前缀异或值是否出现过，查询时找任意一个已有前缀的最大异或——这要求遍历所有历史前缀（最坏 `O(n)`），总体 `O(n²)`。Trie 的按位贪心将查询也压到 `O(1)` 每步。
+- **分治（逐位折半）**：类似「最大异或对」问题的离线做法，复杂度 `O(n log W)`（W=32），但实现更繁琐。本题是流式处理场景，Trie 的在线结构更自然。
+
+## 代码与测试
+
+实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。本地运行：
+
+```bash
+python3 -m unittest -v
 ```
-4
-1 2 3 4
-```
 
-#### Output
+---
 
-```
-7
-```
-
-#### Explanation
-
-The subarray `[3, 4]` has the maximum XOR value of `7`.
-
-### Example 2
-
-#### Input
-
-```
-5
-8 1 2 12 7
-```
-
-#### Output
-
-```
-15
-```
-
-#### Explanation
-
-The subarray `[8, 1, 2, 12]` has the maximum XOR value of `15`.
-
-## User Task
-
-Your task is to complete the function `solution()` and return the expected answer. You don't need to read the input, just write code within the function block directly.
-
-
-## Python 解法
-
-### 思路
-
-子数组异或等于两个前缀异或之异或。二进制 Trie 为当前前缀逐位选择相反比特，得到与旧前缀的最大异或。
-
-### 正确性说明
-
-算法维护的状态始终与上述定义一致，并且按输入顺序处理了所有可能影响答案的元素。每次状态更新都只保留满足题意的候选；处理结束后，返回值因此覆盖全部候选且不会包含非法结果。
-
-### 复杂度
-
-- 时间复杂度：`O(nW)，W=32`
-- 空间复杂度：`O(nW)`
-
-### 代码与测试
-
-实现见 `solution.py`，题目中的可执行样例见 `test_solution.py`。
+← [上一题: 8. Kth Largest Element](../08-kth-largest-element/README.md) | [下一题: 10. Max Product Subarray](../10-max-product-subarray/README.md) →
