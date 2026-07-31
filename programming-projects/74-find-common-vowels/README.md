@@ -1,5 +1,7 @@
 # 74. Find Common Vowels
 
+> 难度与建议用时：Medium-1 30 mins
+
 ## 题目
 
 给定两个小写字符串 `string1` 和 `string2`，返回在两个字串中都出现过的元音字母，结果去重并按字母顺序连接为一个字符串；若没有共同元音则返回空串。接口 `solution(string1, string2)`。

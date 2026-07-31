@@ -1,5 +1,7 @@
 # 84. Detect Cycle in a Linked List
 
+> 难度与建议用时：Hard-1 45 mins
+
 ## 题目
 
 给定一个单链表，判断其中是否存在环：若存在返回 `True`，否则返回 `False`。接口为 `detectLoop(head)`，测试数据用尾节点连接到的索引描述环，但该索引不会传入函数。

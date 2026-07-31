@@ -1,5 +1,7 @@
 # 82. Reversing a Linked List
 
+> 难度与建议用时：Hard-1 45 mins
+
 ## 题目
 
 给定单链表头节点 `head`，原地修改 `next` 指针使链表反转，并返回新头节点。接口 `reverseList(head)`。

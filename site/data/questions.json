@@ -535,7 +535,7 @@
       "domain": "sql",
       "number": 23,
       "title": "Departmental Top Scorer",
-      "difficulty": "未标注",
+      "difficulty": "Expert-1",
       "duration": "40 mins",
       "topics": [
         "聚合",
@@ -559,7 +559,7 @@
       "domain": "sql",
       "number": 24,
       "title": "Employee With Most Working Hours",
-      "difficulty": "未标注",
+      "difficulty": "Expert-1",
       "duration": "20 mins",
       "topics": [
         "聚合",
@@ -584,7 +584,7 @@
       "domain": "sql",
       "number": 25,
       "title": "Department Max Salaries",
-      "difficulty": "未标注",
+      "difficulty": "Expert-1",
       "duration": "30 mins",
       "topics": [
         "聚合",
@@ -608,7 +608,7 @@
       "domain": "sql",
       "number": 26,
       "title": "Top 3 Customers (with ties)",
-      "difficulty": "未标注",
+      "difficulty": "Expert-1",
       "duration": "30 mins",
       "topics": [
         "聚合",
@@ -632,7 +632,7 @@
       "domain": "sql",
       "number": 27,
       "title": "Top Performers by Department",
-      "difficulty": "未标注",
+      "difficulty": "Expert-1",
       "duration": "30 mins",
       "topics": [
         "JOIN"
@@ -655,7 +655,7 @@
       "domain": "sql",
       "number": 28,
       "title": "Store Sales Leaderboard",
-      "difficulty": "未标注",
+      "difficulty": "Expert-2",
       "duration": "30 mins",
       "topics": [
         "递归 CTE",
@@ -680,7 +680,7 @@
       "domain": "sql",
       "number": 29,
       "title": "Recursive Hierarchy Insights",
-      "difficulty": "未标注",
+      "difficulty": "Expert-2",
       "duration": "30 mins",
       "topics": [
         "递归 CTE",
@@ -705,7 +705,7 @@
       "domain": "sql",
       "number": 30,
       "title": "Department Collaboration Metrics",
-      "difficulty": "未标注",
+      "difficulty": "Expert-2",
       "duration": "30 mins",
       "topics": [
         "递归 CTE",
@@ -730,7 +730,7 @@
       "domain": "sql",
       "number": 31,
       "title": "Highest Sales By Product",
-      "difficulty": "未标注",
+      "difficulty": "Expert-2",
       "duration": "30 mins",
       "topics": [
         "聚合",
@@ -755,7 +755,7 @@
       "domain": "sql",
       "number": 32,
       "title": "Department Task Load Analysis",
-      "difficulty": "未标注",
+      "difficulty": "Expert-2",
       "duration": "30 mins",
       "topics": [
         "聚合",
@@ -779,8 +779,8 @@
       "domain": "programming",
       "number": 1,
       "title": "Largest Word Length",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -802,8 +802,8 @@
       "domain": "programming",
       "number": 2,
       "title": "Sum of Digits",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -825,8 +825,8 @@
       "domain": "programming",
       "number": 3,
       "title": "Sum of Unique Chars",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -848,8 +848,8 @@
       "domain": "programming",
       "number": 4,
       "title": "Remove All Vowels",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -871,8 +871,8 @@
       "domain": "programming",
       "number": 5,
       "title": "Rotate Array Steps",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "数组"
       ],
@@ -894,8 +894,8 @@
       "domain": "programming",
       "number": 6,
       "title": "Second Largest Element",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -917,8 +917,8 @@
       "domain": "programming",
       "number": 7,
       "title": "Find Missing Number",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -940,8 +940,8 @@
       "domain": "programming",
       "number": 8,
       "title": "Kth Largest Element",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -963,8 +963,8 @@
       "domain": "programming",
       "number": 9,
       "title": "Max Xor Subarray",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "数组"
       ],
@@ -986,8 +986,8 @@
       "domain": "programming",
       "number": 10,
       "title": "Max Product Subarray",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "数组"
       ],
@@ -1009,8 +1009,8 @@
       "domain": "programming",
       "number": 11,
       "title": "Count Distinct Substrings",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "字符串"
       ],
@@ -1032,8 +1032,8 @@
       "domain": "programming",
       "number": 12,
       "title": "Find Majority Element",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -1055,8 +1055,8 @@
       "domain": "programming",
       "number": 13,
       "title": "Rearrange Alternately",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -1078,8 +1078,8 @@
       "domain": "programming",
       "number": 14,
       "title": "String Rotation Check",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "字符串"
       ],
@@ -1101,8 +1101,8 @@
       "domain": "programming",
       "number": 15,
       "title": "Max Sum Substring",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "字符串"
       ],
@@ -1124,8 +1124,8 @@
       "domain": "programming",
       "number": 16,
       "title": "String Compression",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "字符串"
       ],
@@ -1147,8 +1147,8 @@
       "domain": "programming",
       "number": 17,
       "title": "Sort by Frequency",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "排序"
       ],
@@ -1170,8 +1170,8 @@
       "domain": "programming",
       "number": 18,
       "title": "Longest Unique Substring",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "字符串"
       ],
@@ -1193,8 +1193,8 @@
       "domain": "programming",
       "number": 19,
       "title": "Longest Prefix Match",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -1216,8 +1216,8 @@
       "domain": "programming",
       "number": 20,
       "title": "Smallest Unique Substring",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "30 mins",
       "topics": [
         "字符串"
       ],
@@ -1239,8 +1239,8 @@
       "domain": "programming",
       "number": 21,
       "title": "Longest Zigzag Path",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -1262,8 +1262,8 @@
       "domain": "programming",
       "number": 22,
       "title": "Count Palindromic Substrings",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "字符串"
       ],
@@ -1285,8 +1285,8 @@
       "domain": "programming",
       "number": 23,
       "title": "Max Sum Increasing Subsequence",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "动态规划"
       ],
@@ -1308,8 +1308,8 @@
       "domain": "programming",
       "number": 24,
       "title": "Max Sum Non Adjacent",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -1331,8 +1331,8 @@
       "domain": "programming",
       "number": 25,
       "title": "Minimum Jumps to End",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -1354,8 +1354,8 @@
       "domain": "programming",
       "number": 26,
       "title": "Max Sum Partition",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -1377,8 +1377,8 @@
       "domain": "programming",
       "number": 27,
       "title": "Minimum Swaps to Sort Array",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "40 mins",
       "topics": [
         "数组",
         "排序"
@@ -1401,8 +1401,8 @@
       "domain": "programming",
       "number": 28,
       "title": "Find Longest Repeating Substring",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "45 mins",
       "topics": [
         "字符串"
       ],
@@ -1424,8 +1424,8 @@
       "domain": "programming",
       "number": 29,
       "title": "Longest Bitonic Subsequence",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "45 mins",
       "topics": [
         "动态规划"
       ],
@@ -1447,8 +1447,8 @@
       "domain": "programming",
       "number": 30,
       "title": "Max Sum Path in Grid",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -1470,8 +1470,8 @@
       "domain": "programming",
       "number": 31,
       "title": "Longest Palindromic Subsequence",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "45 mins",
       "topics": [
         "动态规划"
       ],
@@ -1493,8 +1493,8 @@
       "domain": "programming",
       "number": 32,
       "title": "Merge Overlapping Intervals",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -1516,8 +1516,8 @@
       "domain": "programming",
       "number": 33,
       "title": "Longest Common Subsequence",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "45 mins",
       "topics": [
         "动态规划"
       ],
@@ -1539,8 +1539,8 @@
       "domain": "programming",
       "number": 34,
       "title": "Maximal Rectangle Area",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -1562,8 +1562,8 @@
       "domain": "programming",
       "number": 35,
       "title": "Maximize Array Sum",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "45 mins",
       "topics": [
         "数组"
       ],
@@ -1585,8 +1585,8 @@
       "domain": "programming",
       "number": 36,
       "title": "Maximal Square Area",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -1608,8 +1608,8 @@
       "domain": "programming",
       "number": 37,
       "title": "Minimum Cost to Equalize",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "40 mins",
       "topics": [
         "基础编程"
       ],
@@ -1631,8 +1631,8 @@
       "domain": "programming",
       "number": 38,
       "title": "Max Sum Circular Subarray",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "45 mins",
       "topics": [
         "数组"
       ],
@@ -1654,8 +1654,8 @@
       "domain": "programming",
       "number": 39,
       "title": "Longest Prefix Suffix",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Expert-1",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -1677,8 +1677,8 @@
       "domain": "programming",
       "number": 40,
       "title": "Permutation Sequence",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Expert-1",
+      "duration": "45 mins",
       "topics": [
         "动态规划"
       ],
@@ -1700,8 +1700,8 @@
       "domain": "programming",
       "number": 41,
       "title": "Minimum Replacements to Sort",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Expert-1",
+      "duration": "60 mins",
       "topics": [
         "排序"
       ],
@@ -1723,8 +1723,8 @@
       "domain": "programming",
       "number": 42,
       "title": "Closest Palindrome",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Expert-2",
+      "duration": "60 mins",
       "topics": [
         "基础编程"
       ],
@@ -1746,8 +1746,8 @@
       "domain": "programming",
       "number": 43,
       "title": "Longest Substring Without Repeating Characters",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "字符串"
       ],
@@ -1769,8 +1769,8 @@
       "domain": "programming",
       "number": 44,
       "title": "Toffees in a Packet",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "40 mins",
       "topics": [
         "基础编程"
       ],
@@ -1792,8 +1792,8 @@
       "domain": "programming",
       "number": 45,
       "title": "Balanced Word",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -1815,8 +1815,8 @@
       "domain": "programming",
       "number": 46,
       "title": "Smallest Subarray",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "数组"
       ],
@@ -1838,8 +1838,8 @@
       "domain": "programming",
       "number": 47,
       "title": "Money Bill Count",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -1861,8 +1861,8 @@
       "domain": "programming",
       "number": 48,
       "title": "Subarray's Sum Equal to Value",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "数组"
       ],
@@ -1884,8 +1884,8 @@
       "domain": "programming",
       "number": 49,
       "title": "Longest Continuous Increasing Subarray",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "数组"
       ],
@@ -1907,8 +1907,8 @@
       "domain": "programming",
       "number": 50,
       "title": "Longest Set of Consecutive People Wearing White Shirts",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -1930,8 +1930,8 @@
       "domain": "programming",
       "number": 51,
       "title": "Sum of Weights of the Mangoes",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -1953,8 +1953,8 @@
       "domain": "programming",
       "number": 52,
       "title": "Smallest Subarray with Sum Greater Than x",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "数组"
       ],
@@ -1976,8 +1976,8 @@
       "domain": "programming",
       "number": 53,
       "title": "Expensive Words",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -1999,8 +1999,8 @@
       "domain": "programming",
       "number": 54,
       "title": "Number String",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "字符串"
       ],
@@ -2022,8 +2022,8 @@
       "domain": "programming",
       "number": 55,
       "title": "Message Encoding",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2045,8 +2045,8 @@
       "domain": "programming",
       "number": 56,
       "title": "Eat the Number",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2068,8 +2068,8 @@
       "domain": "programming",
       "number": 57,
       "title": "Rearrange Sentence",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2091,8 +2091,8 @@
       "domain": "programming",
       "number": 58,
       "title": "Column with Maximum Sum",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2114,8 +2114,8 @@
       "domain": "programming",
       "number": 59,
       "title": "Encoding",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2137,8 +2137,8 @@
       "domain": "programming",
       "number": 60,
       "title": "Valid Coupon",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2160,8 +2160,8 @@
       "domain": "programming",
       "number": 61,
       "title": "Compress String",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "字符串"
       ],
@@ -2183,8 +2183,8 @@
       "domain": "programming",
       "number": 62,
       "title": "Evaluate Group of Parentheses",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2206,8 +2206,8 @@
       "domain": "programming",
       "number": 63,
       "title": "Unique Triplets Whose Sum Equals n",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2229,8 +2229,8 @@
       "domain": "programming",
       "number": 64,
       "title": "Compare and Merge Strings",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "字符串"
       ],
@@ -2252,8 +2252,8 @@
       "domain": "programming",
       "number": 65,
       "title": "Packing Bags",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2275,8 +2275,8 @@
       "domain": "programming",
       "number": 66,
       "title": "Subarray Sum Modulo",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "数组"
       ],
@@ -2298,8 +2298,8 @@
       "domain": "programming",
       "number": 67,
       "title": "Cut and Add",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2321,8 +2321,8 @@
       "domain": "programming",
       "number": 68,
       "title": "Partition Array",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "数组"
       ],
@@ -2344,8 +2344,8 @@
       "domain": "programming",
       "number": 69,
       "title": "Prison Break",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],
@@ -2367,8 +2367,8 @@
       "domain": "programming",
       "number": 70,
       "title": "Perfect Numbers",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2390,8 +2390,8 @@
       "domain": "programming",
       "number": 71,
       "title": "Remove White Spaces",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2413,8 +2413,8 @@
       "domain": "programming",
       "number": 72,
       "title": "Square Numbers",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2436,8 +2436,8 @@
       "domain": "programming",
       "number": 73,
       "title": "Roots of Quadratic Equation",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2459,8 +2459,8 @@
       "domain": "programming",
       "number": 74,
       "title": "Find Common Vowels",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2482,8 +2482,8 @@
       "domain": "programming",
       "number": 75,
       "title": "Inversion Count",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2505,8 +2505,8 @@
       "domain": "programming",
       "number": 76,
       "title": "Smallest Subarray JS",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "45 mins",
       "topics": [
         "数组"
       ],
@@ -2528,8 +2528,8 @@
       "domain": "programming",
       "number": 77,
       "title": "Pick the Points",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2551,8 +2551,8 @@
       "domain": "programming",
       "number": 78,
       "title": "Unique Vowels",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "30 mins",
       "topics": [
         "基础编程"
       ],
@@ -2574,8 +2574,8 @@
       "domain": "programming",
       "number": 79,
       "title": "Countries and States",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-1",
+      "duration": "20 mins",
       "topics": [
         "基础编程"
       ],
@@ -2597,8 +2597,8 @@
       "domain": "programming",
       "number": 80,
       "title": "Countries and Capitals",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "20 mins",
       "topics": [
         "基础编程"
       ],
@@ -2620,8 +2620,8 @@
       "domain": "programming",
       "number": 81,
       "title": "Salary Days Off",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Medium-2",
+      "duration": "20 mins",
       "topics": [
         "基础编程"
       ],
@@ -2643,8 +2643,8 @@
       "domain": "programming",
       "number": 82,
       "title": "Reversing a Linked List",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "链表"
       ],
@@ -2666,8 +2666,8 @@
       "domain": "programming",
       "number": 83,
       "title": "Delete Node from Singly Linked List",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "链表"
       ],
@@ -2689,8 +2689,8 @@
       "domain": "programming",
       "number": 84,
       "title": "Detect Cycle in a Linked List",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-1",
+      "duration": "45 mins",
       "topics": [
         "链表"
       ],
@@ -2712,8 +2712,8 @@
       "domain": "programming",
       "number": 85,
       "title": "Find Minimum Pages",
-      "difficulty": "未标注",
-      "duration": "",
+      "difficulty": "Hard-2",
+      "duration": "45 mins",
       "topics": [
         "基础编程"
       ],

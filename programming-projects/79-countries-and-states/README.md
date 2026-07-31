@@ -1,5 +1,7 @@
 # 79. Countries and States
 
+> 难度与建议用时：Medium-1 20 mins
+
 ## 题目
 
 平台提供两个异步查询接口：

@@ -1,5 +1,7 @@
 # 47. Money Bill Count
 
+> 难度与建议用时：Medium-2 30 mins
+
 ## 题目
 
 给定金额 `amount` 和一组互不相同的币值 `coins`，求凑出 `amount` 所需的最少硬币数。每枚硬币可重复使用。

@@ -1,5 +1,7 @@
 # 77. Pick the Points
 
+> 难度与建议用时：Hard-1 30 mins
+
 ## 题目
 
 给定 `numOfsets` 个闭整数区间 `arr`，选出最少数量的整数点，使得每个区间至少包含一个所选点。接口 `solution(numOfsets, arr)` 返回最少点数。题目保证至少有两个区间。

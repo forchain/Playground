@@ -1,5 +1,7 @@
 # 29. Longest Bitonic Subsequence
 
+> 难度与建议用时：Hard-2 45 mins
+
 ## 题目
 
 给定整数数组 `array`，求最长的**先严格递增、再严格递减**的子序列长度。元素不要求连续，但必须保持相对顺序。`1 <= len(array) <= 100`。

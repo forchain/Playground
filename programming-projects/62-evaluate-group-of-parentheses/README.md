@@ -1,5 +1,7 @@
 # 62. Evaluate Group of Parentheses
 
+> 难度与建议用时：Medium-2 30 mins
+
 ## 题目
 
 给定一个合法括号字符串，每个左括号 `"("` 都有对应的右括号 `")"`。按以下规则计算总分：

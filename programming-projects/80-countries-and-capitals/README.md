@@ -1,5 +1,7 @@
 # 80. Countries and Capitals
 
+> 难度与建议用时：Medium-2 20 mins
+
 ## 题目
 
 平台提供三个接口：同步 `getCountry(index)`、异步 `getCapitalFromCountry(country)`、同步 `getPopulationFromCapital(capital)`。请按顺序查出指定索引对应的国家、首都和人口，并格式化为 `"{country}, {capital}, {population}"`。

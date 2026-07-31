@@ -1,5 +1,7 @@
 # 59. Encoding
 
+> 难度与建议用时：Medium-1 30 mins
+
 ## 题目
 
 给定小写字符串 `message` 和整数 `key`，按如下规则编码：

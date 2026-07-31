@@ -1,5 +1,7 @@
 # 10. Max Product Subarray
 
+> 难度与建议用时：Medium-2 30 mins
+
 ## 题目
 
 给定整数数组 `nums`（`1 ≤ n ≤ 100`，`−10 ≤ nums[i] ≤ 10`），求连续子数组（至少包含一个元素）之积的最大值。接口 `solution(n, arr)`。

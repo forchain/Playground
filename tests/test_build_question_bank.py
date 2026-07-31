@@ -29,15 +29,33 @@ class BuildQuestionBankTests(unittest.TestCase):
         (programming_project / "solution.py").write_text("def solution():\n    return 1\n", encoding="utf-8")
         (programming_project / "test_solution.py").write_text("pass\n", encoding="utf-8")
 
+        expert_project = self.root / "programming-projects" / "02-expert-programming"
+        expert_project.mkdir(parents=True)
+        (expert_project / "README.md").write_text(
+            "# 2. Expert Programming\n\n## 题目\n\nReturn expert item.\n\n## 直观理解\n\nExpert concept.\n\n## 代码与测试\n\nSee `solution.py`.\n",
+            encoding="utf-8",
+        )
+        (expert_project / "solution.py").write_text("def solution():\n    return 2\n", encoding="utf-8")
+
+        questions_dir = self.root / "programming-questions"
+        questions_dir.mkdir(parents=True)
+        (questions_dir / "02-expert-programming.md").write_text(
+            "# 2. Expert Programming\n\n> 难度与建议用时：Expert-1 45 mins\n",
+            encoding="utf-8",
+        )
+
     def tearDown(self):
         self.tempdir.cleanup()
 
     def test_build_questions_discovers_sql_and_programming_projects(self):
         records = build_questions(self.root)
 
-        self.assertEqual([(record["domain"], record["number"]) for record in records], [("sql", 1), ("programming", 1)])
+        self.assertEqual([(record["domain"], record["number"]) for record in records], [("sql", 1), ("programming", 1), ("programming", 2)])
         self.assertEqual(records[0]["answerLanguage"], "sql")
         self.assertEqual(records[1]["answerLanguage"], "python")
+        self.assertEqual(records[1]["difficulty"], "Easy-1")
+        self.assertEqual(records[2]["difficulty"], "Expert-1")
+        self.assertEqual(records[2]["duration"], "45 mins")
         self.assertIn("Think of rows as cards", records[0]["explanationMarkdown"])
         self.assertNotIn("Subquery", records[0]["promptMarkdown"])
         self.assertIn("Database Schema", records[0]["promptMarkdown"])
@@ -61,3 +79,5 @@ class BuildQuestionBankTests(unittest.TestCase):
         payload = json.loads(output.read_text(encoding="utf-8"))
         self.assertEqual(payload["questions"][0]["title"], "Sample SQL")
         self.assertEqual(payload["questions"][1]["answer"], "def solution():\n    return 1")
+        self.assertEqual(payload["questions"][2]["difficulty"], "Expert-1")
+

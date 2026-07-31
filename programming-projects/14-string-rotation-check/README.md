@@ -1,5 +1,7 @@
 # 14. String Rotation Check
 
+> 难度与建议用时：Medium-2 30 mins
+
 ## 题目
 
 给定两个字符串 `s1` 和 `s2`，判断 `s2` 是否为 `s1` 的**左旋转**。

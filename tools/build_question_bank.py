@@ -89,7 +89,7 @@ def parse_metadata(readme: str, fallback_number: int, fallback_slug: str) -> tup
         title = fallback_slug.replace("-", " ").title()
     meta_match = META_RE.search(readme)
     meta = meta_match.group("meta").strip() if meta_match else ""
-    difficulty_match = re.search(r"\b(Easy|Medium|Hard)(?:-\d+)?\b", meta, re.IGNORECASE)
+    difficulty_match = re.search(r"\b(Easy|Medium|Hard|Expert)(?:-\d+)?\b", meta, re.IGNORECASE)
     duration_match = re.search(r"\b\d+\s*mins?\b", meta, re.IGNORECASE)
     difficulty = difficulty_match.group(0).title() if difficulty_match else "未标注"
     duration = duration_match.group(0) if duration_match else ""
@@ -138,6 +138,16 @@ def project_record(project: Path, domain: str, solution_name: str, root: Path) -
 
     readme = readme_path.read_text(encoding="utf-8")
     number, title, difficulty, duration = parse_metadata(readme, int(match.group("number")), match.group("slug"))
+    if difficulty == "未标注":
+        q_dir = root / f"{domain}-questions"
+        q_files = list(q_dir.glob(f"{number:02d}-*.md")) if q_dir.is_dir() else []
+        if q_files:
+            q_text = q_files[0].read_text(encoding="utf-8")
+            _, _, fallback_diff, fallback_dur = parse_metadata(q_text, number, match.group("slug"))
+            if fallback_diff != "未标注":
+                difficulty = fallback_diff
+            if not duration and fallback_dur:
+                duration = fallback_dur
     if domain == "sql":
         prompt = between_sections(readme, "题目", "直观理解") or between_sections(readme, "题目", "解析")
         explanation = between_sections(readme, "直观理解", "SQL 答案") or between_sections(readme, "解析", "SQL 答案")

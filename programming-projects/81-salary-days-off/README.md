@@ -1,5 +1,7 @@
 # 81. Salary Days Off
 
+> 难度与建议用时：Medium-2 20 mins
+
 ## 题目
 
 员工数据集 `dataset` 是一个字典列表，每个字典包含 `id`、`salary`、`manager`、`num_days_off`。要求返回一个二元组：全体员工的最高工资，以及所有经理的休假天数之和。接口 `solution(dataset)`。

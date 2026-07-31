@@ -1,5 +1,7 @@
 # 20. Smallest Unique Substring
 
+> 难度与建议用时：Hard-1 30 mins
+
 ## 题目
 
 给定字符串 `s`，求最短子串长度，使其恰好包含 `s` 中全部不同字符。
