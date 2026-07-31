@@ -1,5 +1,7 @@
 # 73. Roots of Quadratic Equation
 
+> 难度与建议用时：Medium-2 30 mins
+
 ## 题目
 
 给定整数 `a, b, c`，求二次方程 `ax² + bx + c = 0` 的两个整数根，并以空格连接输出；题目保证根为整数。接口 `solution(a, b, c)`。

@@ -1,5 +1,7 @@
 # 36. Maximal Square Area
 
+> 难度与建议用时：Hard-2 45 mins
+
 ## 题目
 
 给定 `n x m` 的 0/1 矩阵（`1 <= n,m <= 100`），返回只包含 1 的最大正方形面积。函数接口 `solution(matrix)` 直接返回结果。

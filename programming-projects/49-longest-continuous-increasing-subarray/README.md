@@ -1,5 +1,7 @@
 # 49. Longest Continuous Increasing Subarray
 
+> 难度与建议用时：Hard-1 45 mins
+
 ## 题目
 
 给定整数数组 `arr[]`，求最长连续严格递增子数组的长度。接口 `solution(n, arr)`。

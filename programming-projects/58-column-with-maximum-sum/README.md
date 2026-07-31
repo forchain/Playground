@@ -1,5 +1,7 @@
 # 58. Column with Maximum Sum
 
+> 难度与建议用时：Medium-1 30 mins
+
 ## 题目
 
 把一个数组按长度 `n` 分成若干组，然后将这些组上下堆叠成矩阵。求矩阵中**列和最大**的列号（1-indexed）；若有多列并列最大和，返回列号最小的那一列。接口 `solution(values, width)`。

@@ -1,5 +1,7 @@
 # 43. Longest Substring Without Repeating Characters
 
+> 难度与建议用时：Medium-2 30 mins
+
 ## 题目
 
 给定至少含一个字符的字符串 `s`，返回不含重复字符的最长连续子串长度。

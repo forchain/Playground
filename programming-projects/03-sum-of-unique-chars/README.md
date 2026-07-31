@@ -1,5 +1,7 @@
 # 3. Sum of Unique Chars
 
+> 难度与建议用时：Medium-1 30 mins
+
 ## 题目
 
 给定只含小写英文字母的字符串 `s`，计算其中所有「只出现一次」的字符的 ASCII 码值之和。

@@ -1,5 +1,7 @@
 # 7. Find Missing Number
 
+> 难度与建议用时：Medium-1 30 mins
+
 ## 题目
 
 给定大小为 `n` 的数组，元素取自 `1` 到 `n+1` 的连续整数序列，恰好缺少一个数。找出缺失的那个数。接口 `solution(n, arr)`。

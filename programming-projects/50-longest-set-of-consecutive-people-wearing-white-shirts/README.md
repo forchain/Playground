@@ -1,5 +1,7 @@
 # 50. Longest Set of Consecutive People Wearing White Shirts
 
+> 难度与建议用时：Hard-1 45 mins
+
 ## 题目
 
 给定一个二进制字符串 `bin_str`（`0` = 黑衬衫，`1` = 白衬衫），允许**至多交换一次**一个白衬衫人和一个黑衬衫人的位置，求交换后最长的全白衬衫连续段长度。

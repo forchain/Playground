@@ -1,5 +1,7 @@
 # 64. Compare and Merge Strings
 
+> 难度与建议用时：Medium-2 30 mins
+
 ## 题目
 
 给定两串仅含大写字母的字符串 `string1`、`string2`，按以下规则构造第三串 `string3`：

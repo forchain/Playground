@@ -1,5 +1,7 @@
 # 75. Inversion Count
 
+> 难度与建议用时：Medium-1 30 mins
+
 ## 题目
 
 数组中满足 `i < j` 且 `a[i] > a[j]` 的元素对称为**逆序对**，求逆序对的总数。接口 `solution(n, arr)`，其中 `2 <= n <= 10000`。

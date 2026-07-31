@@ -1,5 +1,7 @@
 # 76. Smallest Subarray JS
 
+> 难度与建议用时：Medium-2 45 mins
+
 ## 题目
 
 求最短连续子数组长度，使它至少包含整个数组的一个最小值和一个最大值。`1 <= n <= 2000`，接口 `minSubarrayLength(n, arr)`。

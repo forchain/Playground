@@ -1,5 +1,7 @@
 # 12. Find Majority Element
 
+> 难度与建议用时：Medium-2 30 mins
+
 ## 题目
 
 给定整数数组，找出出现次数超过 ⌊n/2⌋ 的众数元素。若不存在返回 -1。接口 `solution(n, arr)`。

@@ -1,5 +1,7 @@
 # 48. Subarray's Sum Equal to Value
 
+> 难度与建议用时：Medium-2 30 mins
+
 ## 题目
 
 给定整数数组 `arr[]`，统计所有元素和等于目标值 `x` 的连续子数组数量。

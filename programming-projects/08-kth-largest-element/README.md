@@ -1,5 +1,7 @@
 # 8. Kth Largest Element
 
+> 难度与建议用时：Medium-1 30 mins
+
 ## 题目
 
 给定整数数组 `arr` 和整数 `k`，求第 `k` 大的元素（1-indexed）。接口 `solution(n, arr, k)`。

@@ -1,5 +1,7 @@
 # 78. Unique Vowels
 
+> 难度与建议用时：Medium-1 30 mins
+
 ## 题目
 
 给定一个由小写字符串组成的数组 `array_str` 和一个整数 `n`，统计数组中**恰好包含 `n` 种不同元音字母**的字符串数量。接口为 `solution(array_str, n)`。

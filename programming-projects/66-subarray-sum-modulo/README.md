@@ -1,5 +1,7 @@
 # 66. Subarray Sum Modulo
 
+> 难度与建议用时：Medium-2 30 mins
+
 ## 题目
 
 给定 `n` 个正整数和模数 `m`，求任意连续子数组元素和对 `m` 取模后的最大值。接口为 `solution(n, m, arr)`。

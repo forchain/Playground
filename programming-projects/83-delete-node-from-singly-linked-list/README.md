@@ -1,5 +1,7 @@
 # 83. Delete Node from Singly Linked List
 
+> 难度与建议用时：Hard-1 45 mins
+
 ## 题目
 
 给定单链表头节点 `head` 和一个 1 基索引 `k`，删除链表中第 `k` 个节点，返回修改后的头节点。保证 `1 <= k <= N <= 10000`。接口 `deleteNode(head, k)`。

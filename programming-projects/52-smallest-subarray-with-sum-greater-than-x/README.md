@@ -1,5 +1,7 @@
 # 52. Smallest Subarray with Sum Greater Than x
 
+> 难度与建议用时：Medium-2 30 mins
+
 ## 题目
 
 给定整数数组 `arr`（长度 `n`）和整数 `x`，求**和严格大于 `x`**的最短连续子数组的长度。无解返回 0。

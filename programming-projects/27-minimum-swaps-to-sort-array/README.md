@@ -1,5 +1,7 @@
 # 27. Minimum Swaps to Sort Array
 
+> 难度与建议用时：Hard-2 40 mins
+
 ## 题目
 
 给定 `N` 个互异整数（`1 <= N <= 100`），允许交换任意两个位置，求升序排序所需的最少交换次数。函数接口：`solution(array)`，直接返回整数结果。

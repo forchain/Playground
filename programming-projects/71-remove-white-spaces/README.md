@@ -1,5 +1,7 @@
 # 71. Remove White Spaces
 
+> 难度与建议用时：Medium-1 30 mins
+
 ## 题目
 
 不使用内置去空格函数，删除字符串中的所有普通空格字符，保留其余字符的原始顺序。接口 `solution(text)`。

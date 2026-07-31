@@ -1,5 +1,7 @@
 # 55. Message Encoding
 
+> 难度与建议用时：Medium-1 30 mins
+
 ## 题目
 
 给定一个字符串 `message`，按以下步骤进行编码：
